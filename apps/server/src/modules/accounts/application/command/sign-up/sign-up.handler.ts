@@ -1,0 +1,59 @@
+import { Inject, Logger } from '@nestjs/common';
+import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
+import { Transactions } from '@/platform/database/transactions.js';
+import { Member } from '../../../domain/entity/member.entity.js';
+import { EmailAlreadyRegisteredError } from '../../../domain/error/accounts.errors.js';
+import type { MemberRepository } from '../../../domain/repository/member.repository.interface.js';
+import { EmailAddress } from '../../../domain/value-object/email-address.value-object.js';
+import { AccountEmails } from '../../../infrastructure/email/account-emails.js';
+import { PasswordHasher } from '../../../infrastructure/security/password-hasher.js';
+import { VerificationTokenIssuer } from '../../../infrastructure/security/verification-token-issuer.js';
+import { SignUpCommand } from './sign-up.command.js';
+import { MEMBER_REPOSITORY } from '../../../accounts.tokens.js';
+
+@CommandHandler(SignUpCommand)
+export class SignUpHandler implements ICommandHandler<SignUpCommand> {
+  private readonly logger = new Logger(SignUpHandler.name);
+
+  constructor(
+    private readonly transactions: Transactions,
+    @Inject(MEMBER_REPOSITORY) private readonly members: MemberRepository,
+    private readonly passwords: PasswordHasher,
+    private readonly verificationTokens: VerificationTokenIssuer,
+    private readonly emails: AccountEmails,
+  ) {}
+
+  async execute({ email: rawEmail, password }: SignUpCommand): Promise<void> {
+    const email = EmailAddress.from(rawEmail);
+    const passwordHash = await this.passwords.hash(password);
+    const existing = await this.members.findByEmail(email);
+    if (existing) return this.notifyExistingMember(existing);
+
+    try {
+      const member = Member.register({ email, passwordHash });
+      const token = await this.transactions.run(async () => {
+        await this.members.insert(member);
+        return this.verificationTokens.issue(member.id);
+      });
+      await this.send(() => this.emails.sendVerification(email.value, token));
+    } catch (error) {
+      if (!(error instanceof EmailAlreadyRegisteredError)) throw error;
+    }
+  }
+
+  private async notifyExistingMember(member: Member): Promise<void> {
+    if (member.isEmailVerified) {
+      return this.send(() => this.emails.sendAccountExists(member.email.value));
+    }
+    const token = await this.transactions.run(() => this.verificationTokens.issue(member.id));
+    await this.send(() => this.emails.sendVerification(member.email.value, token));
+  }
+
+  private async send(email: () => Promise<void>): Promise<void> {
+    try {
+      await email();
+    } catch (error) {
+      this.logger.error(`Queueing an email failed: ${String(error)}`);
+    }
+  }
+}

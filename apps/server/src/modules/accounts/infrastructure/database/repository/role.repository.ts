@@ -1,0 +1,17 @@
+import { Injectable } from '@nestjs/common';
+import { IsNull } from 'typeorm';
+import { Transactions } from '@/platform/database/transactions.js';
+import type { RoleRepository } from '../../../domain/repository/role.repository.interface.js';
+import { RoleEntity } from '../entity/role.entity.js';
+
+@Injectable()
+export class RoleRepositoryImpl implements RoleRepository {
+  constructor(private readonly transactions: Transactions) {}
+
+  async builtInRoleId(roleKey: string): Promise<string> {
+    const role = await this.transactions
+      .manager()
+      .findOneByOrFail(RoleEntity, { workspaceId: IsNull(), key: roleKey });
+    return role.id;
+  }
+}

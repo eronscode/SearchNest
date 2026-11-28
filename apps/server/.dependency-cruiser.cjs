@@ -28,8 +28,9 @@ module.exports = {
     {
       name: 'module-tests-through-interface',
       severity: 'error',
-      comment: "A module's tests/ go through its index.ts (and HTTP routes), not its internals.",
-      from: { path: '^src/modules/([^/]+)/tests/' },
+      comment:
+        "A module's integration tests go through its index.ts and HTTP routes; only unit tests may import internals.",
+      from: { path: '^src/modules/([^/]+)/tests/integration/' },
       to: {
         path: '^src/modules/$1/',
         pathNot: ['^src/modules/$1/index\\.ts$', '^src/modules/$1/tests/'],
@@ -44,18 +45,34 @@ module.exports = {
       to: { pathNot: ['^src/modules/$1/domain/', '^src/shared/'] },
     },
     {
-      name: 'application-not-interfaces',
+      name: 'application-not-api',
       severity: 'error',
-      comment: 'Dependencies point inward: application/ never imports interfaces/.',
+      comment: 'Dependencies point inward: application/ never imports api/.',
       from: { path: '^src/modules/([^/]+)/application/' },
-      to: { path: '^src/modules/$1/interfaces/' },
+      to: { path: '^src/modules/$1/api/' },
     },
     {
       name: 'infrastructure-not-outer-layers',
       severity: 'error',
-      comment: 'infrastructure/ never imports application/ or interfaces/.',
+      comment: 'infrastructure/ never imports application/ or api/.',
       from: { path: '^src/modules/([^/]+)/infrastructure/' },
-      to: { path: '^src/modules/$1/(application|interfaces)/' },
+      to: { path: '^src/modules/$1/(application|api)/' },
+    },
+    {
+      name: 'commands-use-repositories',
+      severity: 'error',
+      comment:
+        'Command handlers load and save entities through repositories, never through database code.',
+      from: { path: '^src/modules/([^/]+)/application/command/' },
+      to: { path: '^src/modules/$1/infrastructure/database/' },
+    },
+    {
+      name: 'api-through-buses',
+      severity: 'error',
+      comment:
+        'api/ reaches data through the CommandBus and QueryBus, never through database code.',
+      from: { path: '^src/modules/([^/]+)/api/' },
+      to: { path: '^src/modules/$1/infrastructure/database/' },
     },
     {
       name: 'platform-not-modules',

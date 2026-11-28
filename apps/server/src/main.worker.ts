@@ -12,4 +12,9 @@ async function main(): Promise<void> {
   logger.log('Worker started');
 }
 
-void main();
+main().catch((error: unknown) => {
+  createLogger('worker').error(
+    error instanceof Error ? (error.stack ?? error.message) : String(error),
+  );
+  process.exit(1);
+});

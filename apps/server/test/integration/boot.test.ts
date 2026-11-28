@@ -5,7 +5,7 @@ import type { Redis } from 'ioredis';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ApiModule } from '@/api.module.js';
-import { REDIS } from '@/platform/cache/cache.module.js';
+import { REDIS } from '@/platform/cache/redis.js';
 import { OPENSEARCH } from '@/platform/opensearch/opensearch.module.js';
 import { WorkerModule } from '@/worker.module.js';
 

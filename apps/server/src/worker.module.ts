@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
+import { EmailWorkerModule } from '@/platform/email/email.module.js';
 import { businessModules } from './modules.js';
 import { PlatformModule } from './platform.module.js';
 
-@Module({ imports: [PlatformModule, ...businessModules] })
+@Module({ imports: [PlatformModule, EmailWorkerModule, ...businessModules] })
 export class WorkerModule {}

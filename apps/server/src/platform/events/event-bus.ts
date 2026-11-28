@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { Transactions } from '@/platform/database/transactions.js';
 
 export type DomainEvent<TName extends string = string, TPayload = unknown> = {
   name: TName;
@@ -9,6 +10,7 @@ type Handler<TEvent extends DomainEvent> = (event: TEvent) => Promise<void> | vo
 
 @Injectable()
 export class EventBus {
+  private readonly logger = new Logger(EventBus.name);
   private readonly handlers = new Map<string, Set<Handler<DomainEvent>>>();
 
   subscribe<TEvent extends DomainEvent>(
@@ -22,8 +24,15 @@ export class EventBus {
   }
 
   async publish<TEvent extends DomainEvent>(event: TEvent): Promise<void> {
-    for (const handler of this.handlers.get(event.name) ?? []) {
-      await handler(event);
+    if (Transactions.isActive()) {
+      throw new Error(`Publish ${event.name} after the transaction commits, not inside it`);
+    }
+    const handlers = [...(this.handlers.get(event.name) ?? [])];
+    const results = await Promise.allSettled(handlers.map(async (handler) => handler(event)));
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        this.logger.error(`A handler of ${event.name} failed: ${String(result.reason)}`);
+      }
     }
   }
 }
