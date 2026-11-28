@@ -1,11 +1,13 @@
 import type { DynamicModule } from '@nestjs/common';
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 import type { Config } from '@/platform/config/config.js';
 import { CONFIG } from '@/platform/config/config.module.js';
 import type { ModuleDatabase } from './module-database.js';
+import { Transactions } from './transactions.js';
 
+@Global()
 @Module({})
 export class DatabaseModule {
   static forRoot(databases: readonly ModuleDatabase[]): DynamicModule {
@@ -24,6 +26,8 @@ export class DatabaseModule {
           }),
         }),
       ],
+      providers: [Transactions],
+      exports: [Transactions],
     };
   }
 }
