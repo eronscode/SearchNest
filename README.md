@@ -60,7 +60,52 @@ pnpm dev
 
 `pnpm services:up` starts PostgreSQL, Redis and OpenSearch in Docker. If ports 5432, 6379 or
 9200 are already in use, set `POSTGRES_PORT`, `REDIS_PORT` or `OPENSEARCH_PORT`, and update
-the URLs in `apps/server/.env`.
+the URLs in `apps/server/.env`. Start the worker with `pnpm --filter @searchnest/server dev:worker`.
+
+Behind a load balancer, set `TRUST_PROXY` to the number of proxies in front of the API so rate
+limits use the client's IP.
+
+### Emails
+
+Emails go through an Amazon SQS queue and are sent by the worker. Create a standard queue and
+its dead-letter queue once (AWS CLI):
+
+```bash
+aws sqs create-queue --queue-name searchnest-emails-dlq
+aws sqs create-queue --queue-name searchnest-emails --attributes '{"RedrivePolicy":"{\"deadLetterTargetArn\":\"<dlq-arn>\",\"maxReceiveCount\":\"5\"}"}'
+```
+
+Put the queue URL in `SQS_EMAILS_QUEUE_URL`, and AWS credentials in `AWS_ACCESS_KEY_ID` and
+`AWS_SECRET_ACCESS_KEY`. `EMAIL_PROVIDER` picks how the worker sends them:
+
+| `EMAIL_PROVIDER` | Sends with                                                        |
+| ---------------- | ----------------------------------------------------------------- |
+| `log`            | nothing: the worker prints each email and its links (development) |
+| `ses`            | Amazon SES (needs a verified sending domain)                      |
+| `resend`         | Resend (needs `RESEND_API_KEY`)                                   |
+
+## API
+
+All endpoints are under `/v1`. Requests and responses are typed in `packages/contracts`.
+
+| Endpoint                            | Description                                         |
+| ----------------------------------- | --------------------------------------------------- |
+| `POST /v1/auth/sign-up`             | Create an account and send a verification email     |
+| `POST /v1/auth/verify-email`        | Verify the email with the token from the link       |
+| `POST /v1/auth/verification-email`  | Send a new verification link                        |
+| `POST /v1/auth/log-in`              | Get an access token; sets the refresh token cookie  |
+| `POST /v1/auth/refresh`             | Get a new access token; rotates the refresh token   |
+| `POST /v1/auth/log-out`             | End the session                                     |
+| `GET /v1/me`                        | The signed-in Member and their Workspaces           |
+| `PATCH /v1/me`                      | Update the Member's name                            |
+| `POST /v1/workspaces`               | Create the Member's Workspace                       |
+| `GET /v1/workspaces/:workspaceId`   | The Workspace, with your role and permissions in it |
+| `PATCH /v1/workspaces/:workspaceId` | Rename the Workspace (needs `workspace:update`)     |
+
+Other endpoints need an `Authorization: Bearer <access token>` header. Workspace endpoints also
+check the Member's role in that Workspace. Roles and permissions are defined in
+`packages/authorization`: Owner, Admin, Editor and Viewer. Access tokens last 15
+minutes; the refresh token is an httpOnly cookie that lasts 30 days.
 
 ## Development
 
@@ -93,12 +138,13 @@ generating, so the migration only contains new changes.
 
 ```
 apps/
-  server/       API and worker (NestJS)
+  server/       API and worker (NestJS); see apps/server/README.md for its modules
   dashboard/    dashboard for site owners (React)
   embed/        the search script for websites (Preact)
   demo/cars/    demo website
 packages/
   contracts/    types shared by server, dashboard and embed
+  authorization/  permissions and built-in roles, shared by server and dashboard
   config/       shared ESLint, TypeScript and Prettier config
 ```
 
