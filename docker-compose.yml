@@ -49,10 +49,15 @@ services:
       context: .
       dockerfile: apps/server/Dockerfile
     command: ['node', 'dist/db.js', 'migrate']
+    env_file:
+      - path: apps/server/.env
+        required: false
     environment:
       DATABASE_URL: postgres://searchnest:searchnest@postgres:5432/searchnest
       REDIS_URL: redis://redis:6379
       OPENSEARCH_URL: http://opensearch:9200
+      DASHBOARD_URL: http://localhost:${DASHBOARD_PORT:-8080}
+      JWT_SECRET: ${JWT_SECRET:-local-docker-secret-at-least-32-characters}
     depends_on:
       postgres:
         condition: service_healthy
@@ -65,10 +70,15 @@ services:
       dockerfile: apps/server/Dockerfile
     command: ['node', 'dist/main.api.js']
     restart: unless-stopped
+    env_file:
+      - path: apps/server/.env
+        required: false
     environment:
       DATABASE_URL: postgres://searchnest:searchnest@postgres:5432/searchnest
       REDIS_URL: redis://redis:6379
       OPENSEARCH_URL: http://opensearch:9200
+      DASHBOARD_URL: http://localhost:${DASHBOARD_PORT:-8080}
+      JWT_SECRET: ${JWT_SECRET:-local-docker-secret-at-least-32-characters}
       API_PORT: 3000
     ports:
       - '${API_PORT:-3000}:3000'
@@ -88,10 +98,15 @@ services:
       dockerfile: apps/server/Dockerfile
     command: ['node', 'dist/main.worker.js']
     restart: unless-stopped
+    env_file:
+      - path: apps/server/.env
+        required: false
     environment:
       DATABASE_URL: postgres://searchnest:searchnest@postgres:5432/searchnest
       REDIS_URL: redis://redis:6379
       OPENSEARCH_URL: http://opensearch:9200
+      DASHBOARD_URL: http://localhost:${DASHBOARD_PORT:-8080}
+      JWT_SECRET: ${JWT_SECRET:-local-docker-secret-at-least-32-characters}
     depends_on:
       migrate:
         condition: service_completed_successfully
