@@ -5,8 +5,11 @@
     "emitDecoratorMetadata": true,
     "noEmit": true,
     "paths": {
-      "@/*": ["./src/*"]
-    }
+      "@/*": ["./src/*"],
+      "@test/*": ["./test/*"]
+    },
+    "jsx": "react-jsx",
+    "lib": ["ES2024", "DOM"]
   },
   "include": ["src", "test", "vitest.config.ts"]
 }
