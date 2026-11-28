@@ -1,13 +1,10 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { ApiModule } from './api.module.js';
-import type { Config } from '@/platform/config/config.js';
 import { loadEnvFile } from '@/platform/config/config.js';
-import { CONFIG } from '@/platform/config/config.module.js';
 import { createLogger } from '@/platform/logging/logger.js';
-
-const MAX_REQUEST_BODY = '1mb';
+import { configureApi } from './api.js';
+import { ApiModule } from './api.module.js';
 
 async function main(): Promise<void> {
   loadEnvFile();
@@ -15,11 +12,13 @@ async function main(): Promise<void> {
     bodyParser: false,
     logger: createLogger('api'),
   });
-  app.useBodyParser('json', { limit: MAX_REQUEST_BODY });
-  app.enableShutdownHooks();
-
-  const config = app.get<Config>(CONFIG);
+  const config = configureApi(app);
   await app.listen(config.apiPort);
 }
 
-void main();
+main().catch((error: unknown) => {
+  createLogger('api').error(
+    error instanceof Error ? (error.stack ?? error.message) : String(error),
+  );
+  process.exit(1);
+});
