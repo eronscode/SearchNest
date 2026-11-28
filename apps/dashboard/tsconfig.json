@@ -1,0 +1,4 @@
+{
+  "extends": "@searchnest/config/tsconfig/browser.json",
+  "include": ["src", "vite.config.ts"]
+}
