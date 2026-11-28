@@ -1,0 +1,36 @@
+{
+  "name": "searchnest",
+  "private": true,
+  "description": "Searchnest \u2014 hosted site search with filters and insights, for any website.",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "check:modules": "pnpm --filter @searchnest/server check:modules",
+    "db:migrate": "pnpm --filter @searchnest/server db:migrate",
+    "db:revert": "pnpm --filter @searchnest/server db:revert",
+    "db:migration:create": "pnpm --filter @searchnest/server db:migration:create",
+    "db:migration:generate": "pnpm --filter @searchnest/server db:migration:generate",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "services:up": "docker compose up -d --wait",
+    "services:down": "docker compose down",
+    "app:up": "docker compose --profile app up --build",
+    "app:down": "docker compose --profile app down"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.0.0",
+    "@commitlint/config-conventional": "^21.0.0",
+    "@searchnest/config": "workspace:*",
+    "husky": "^9.1.0",
+    "prettier": "^3.10.1",
+    "turbo": "^2.11.13"
+  }
+}

@@ -1,0 +1,115 @@
+services:
+  postgres:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: searchnest
+      POSTGRES_PASSWORD: searchnest
+      POSTGRES_DB: searchnest
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U searchnest -d searchnest']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - '${REDIS_PORT:-6379}:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  opensearch:
+    image: opensearchproject/opensearch:3.10.1
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: 'true'
+      DISABLE_INSTALL_DEMO_CONFIG: 'true'
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - '${OPENSEARCH_PORT:-9200}:9200'
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fs http://localhost:9200/_cluster/health || exit 1']
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  migrate:
+    profiles: [app]
+    image: searchnest-server:local
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    command: ['node', 'dist/db.js', 'migrate']
+    environment:
+      DATABASE_URL: postgres://searchnest:searchnest@postgres:5432/searchnest
+      REDIS_URL: redis://redis:6379
+      OPENSEARCH_URL: http://opensearch:9200
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    profiles: [app]
+    image: searchnest-server:local
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    command: ['node', 'dist/main.api.js']
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://searchnest:searchnest@postgres:5432/searchnest
+      REDIS_URL: redis://redis:6379
+      OPENSEARCH_URL: http://opensearch:9200
+      API_PORT: 3000
+    ports:
+      - '${API_PORT:-3000}:3000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+
+  worker:
+    profiles: [app]
+    image: searchnest-server:local
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    command: ['node', 'dist/main.worker.js']
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://searchnest:searchnest@postgres:5432/searchnest
+      REDIS_URL: redis://redis:6379
+      OPENSEARCH_URL: http://opensearch:9200
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+
+  dashboard:
+    profiles: [app]
+    image: searchnest-dashboard:local
+    build:
+      context: .
+      dockerfile: apps/dashboard/Dockerfile
+    restart: unless-stopped
+    ports:
+      - '${DASHBOARD_PORT:-8080}:80'
+
+volumes:
+  postgres-data:
+  opensearch-data:
