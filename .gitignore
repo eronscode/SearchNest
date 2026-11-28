@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+.claude/settings.local.json
+
+docs/adr/
+apps/server/test/.tmp-migrations/
+prototypes/
+CLAUDE.md
