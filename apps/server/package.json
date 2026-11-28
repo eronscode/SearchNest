@@ -1,0 +1,58 @@
+{
+  "name": "@searchnest/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NestJS modular monolith, started as the API or the worker.",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "dev": "nest start --watch --entryFile main.api",
+    "dev:worker": "nest start --watch --entryFile main.worker",
+    "start:api": "node dist/main.api.js",
+    "start:worker": "node dist/main.worker.js",
+    "db:migrate": "pnpm build && node dist/db.js migrate",
+    "db:revert": "pnpm build && node dist/db.js revert",
+    "db:migration:create": "pnpm build && node dist/db.js create",
+    "db:migration:generate": "pnpm build && node dist/db.js generate",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "check:modules": "depcruise src test --config .dependency-cruiser.cjs",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/typeorm": "^12.0.3",
+    "@opensearch-project/opensearch": "^3.10.0",
+    "@searchnest/contracts": "workspace:*",
+    "ioredis": "^6.1.0",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typeorm": "^1.1.3",
+    "typeorm-naming-strategies": "^4.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/testing": "^12.6.3",
+    "@searchnest/config": "workspace:*",
+    "@swc/core": "^1.16.22",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "dependency-cruiser": "^18.9.0",
+    "eslint": "^10.0.0",
+    "supertest": "^7.3.2",
+    "tsc-alias": "^1.9.11",
+    "typescript": "~6.0.3",
+    "unplugin-swc": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}
