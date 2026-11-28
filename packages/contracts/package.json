@@ -1,0 +1,27 @@
+{
+  "name": "@searchnest/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Request and response types shared by the server, dashboard and embed.",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@searchnest/config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.0.0",
+    "typescript": "~6.0.3"
+  }
+}
