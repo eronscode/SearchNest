@@ -3,8 +3,7 @@ import { Global, Inject, Module } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import type { Config } from '@/platform/config/config.js';
 import { CONFIG } from '@/platform/config/config.module.js';
-
-export const REDIS = Symbol('REDIS');
+import { REDIS } from './redis.js';
 
 @Global()
 @Module({
