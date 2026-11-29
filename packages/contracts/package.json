@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@searchnest/authorization": "workspace:*",
+    "@searchnest/fields": "workspace:*",
     "zod": "^4.6.7"
   }
 }
