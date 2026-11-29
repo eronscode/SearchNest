@@ -1,4 +1,4 @@
-# Searchnest server
+# SearchNest server
 
 A NestJS modular monolith, started as two processes: `main.api.ts` (HTTP) and
 `main.worker.ts` (queue consumers). `db.ts` runs migrations.

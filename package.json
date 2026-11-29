@@ -1,7 +1,7 @@
 {
   "name": "searchnest",
   "private": true,
-  "description": "Searchnest \u2014 hosted site search with filters and insights, for any website.",
+  "description": "SearchNest \u2014 hosted site search with filters and insights, for any website.",
   "packageManager": "pnpm@12.18.0",
   "engines": {
     "node": ">=24.11.0"

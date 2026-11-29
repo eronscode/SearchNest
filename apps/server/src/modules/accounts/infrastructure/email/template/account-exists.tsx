@@ -2,11 +2,11 @@ import { Card, Layout } from '@/platform/email/components/index.js';
 
 export function AccountExists({ link }: { link: string }) {
   return (
-    <Layout preview="You already have a Searchnest account">
+    <Layout preview="You already have a SearchNest account">
       <Card.Container>
         <Card.Heading>You already have an account</Card.Heading>
         <Card.Text>
-          Someone tried to sign up for Searchnest with this email address, but it already has an
+          Someone tried to sign up for SearchNest with this email address, but it already has an
           account.
         </Card.Text>
         <Card.Button href={link}>Log in</Card.Button>
