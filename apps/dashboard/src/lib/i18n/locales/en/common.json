@@ -1,0 +1,29 @@
+{
+  "title-suffix": "Searchnest",
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "session-title": "We couldn't load your account",
+    "session-description": "Please try again in a moment."
+  },
+  "actions": {
+    "try-again": "Try again"
+  },
+  "loading": "Loading",
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "nav": {
+    "main": "Main",
+    "open": "Open menu",
+    "workspace": "Workspace",
+    "indexes": "Indexes",
+    "settings": "Settings"
+  },
+  "profile-menu": {
+    "account": "Account",
+    "log-out": "Sign out"
+  }
+}
