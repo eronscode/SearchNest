@@ -15,20 +15,20 @@ import type { Config } from '@/platform/config/config.js';
 import { CONFIG } from '@/platform/config/config.module.js';
 import { Public } from '@/platform/http/auth/public.decorator.js';
 import { ZodValidationPipe } from '@/platform/http/validation/zod-validation.pipe.js';
-import { LogInCommand } from '../../../application/command/log-in/log-in.command.js';
-import { LogOutCommand } from '../../../application/command/log-out/log-out.command.js';
-import { RequestPasswordResetCommand } from '../../../application/command/request-password-reset/request-password-reset.command.js';
-import { ResetPasswordCommand } from '../../../application/command/reset-password/reset-password.command.js';
-import { RefreshSessionCommand } from '../../../application/command/refresh-session/refresh-session.command.js';
-import { SendVerificationEmailCommand } from '../../../application/command/send-verification-email/send-verification-email.command.js';
-import { SignUpCommand } from '../../../application/command/sign-up/sign-up.command.js';
-import { VerifyEmailCommand } from '../../../application/command/verify-email/verify-email.command.js';
-import type { IssuedTokens } from '../../../infrastructure/security/session-token-issuer.js';
+import { LogInCommand } from '@/modules/accounts/application/command/log-in/log-in.command.js';
+import { LogOutCommand } from '@/modules/accounts/application/command/log-out/log-out.command.js';
+import { RequestPasswordResetCommand } from '@/modules/accounts/application/command/request-password-reset/request-password-reset.command.js';
+import { ResetPasswordCommand } from '@/modules/accounts/application/command/reset-password/reset-password.command.js';
+import { RefreshSessionCommand } from '@/modules/accounts/application/command/refresh-session/refresh-session.command.js';
+import { SendVerificationEmailCommand } from '@/modules/accounts/application/command/send-verification-email/send-verification-email.command.js';
+import { SignUpCommand } from '@/modules/accounts/application/command/sign-up/sign-up.command.js';
+import { VerifyEmailCommand } from '@/modules/accounts/application/command/verify-email/verify-email.command.js';
+import type { IssuedTokens } from '@/modules/accounts/infrastructure/security/session-token-issuer.js';
 import {
   clearRefreshCookie,
   readRefreshCookie,
   setRefreshCookie,
-} from '../cookie/refresh-token.cookie.js';
+} from '@/modules/accounts/api/http/cookie/refresh-token.cookie.js';
 
 @Public()
 @Controller('auth')

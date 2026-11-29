@@ -1,4 +1,4 @@
-import type { EmailMessage } from '../email-message.js';
+import type { EmailMessage } from '@/platform/email/email-message.js';
 
 export interface EmailProvider {
   send(message: EmailMessage): Promise<void>;

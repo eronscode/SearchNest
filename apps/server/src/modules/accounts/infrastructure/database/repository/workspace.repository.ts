@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { Transactions } from '@/platform/database/transactions.js';
-import type { WorkspaceMember } from '../../../domain/entity/workspace-member.entity.js';
-import type { Workspace } from '../../../domain/entity/workspace.entity.js';
-import type { WorkspaceRepository } from '../../../domain/repository/workspace.repository.interface.js';
-import { WorkspaceMemberEntity } from '../entity/workspace-member.entity.js';
-import { WorkspaceEntity } from '../entity/workspace.entity.js';
-import { WorkspaceMapper } from '../mapper/workspace.mapper.js';
+import type { WorkspaceMember } from '@/modules/accounts/domain/entity/workspace-member.entity.js';
+import type { Workspace } from '@/modules/accounts/domain/entity/workspace.entity.js';
+import type { WorkspaceRepository } from '@/modules/accounts/domain/repository/workspace.repository.interface.js';
+import { WorkspaceMemberEntity } from '@/modules/accounts/infrastructure/database/entity/workspace-member.entity.js';
+import { WorkspaceEntity } from '@/modules/accounts/infrastructure/database/entity/workspace.entity.js';
+import { WorkspaceMapper } from '@/modules/accounts/infrastructure/database/mapper/workspace.mapper.js';
 
 @Injectable()
 export class WorkspaceRepositoryImpl implements WorkspaceRepository {

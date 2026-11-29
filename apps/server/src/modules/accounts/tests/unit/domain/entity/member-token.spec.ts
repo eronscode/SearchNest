@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MemberToken } from '../../../../domain/entity/member-token.entity.js';
-import { InvalidTokenError } from '../../../../domain/error/accounts.errors.js';
+import { MemberToken } from '@/modules/accounts/domain/entity/member-token.entity.js';
+import { InvalidTokenError } from '@/modules/accounts/domain/error/accounts.errors.js';
 
 describe('MemberToken', () => {
   const now = new Date('2026-01-01T00:00:00Z');

@@ -1,5 +1,5 @@
 import { newId } from '@/shared/ids.js';
-import type { EmailAddress } from '../value-object/email-address.value-object.js';
+import type { EmailAddress } from '@/modules/accounts/domain/value-object/email-address.value-object.js';
 
 export type MemberProps = {
   id: string;

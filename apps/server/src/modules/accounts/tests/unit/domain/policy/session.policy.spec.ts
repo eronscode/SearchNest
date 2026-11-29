@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SessionPolicy } from '../../../../domain/policy/session.policy.js';
+import { SessionPolicy } from '@/modules/accounts/domain/policy/session.policy.js';
 
 describe('SessionPolicy', () => {
   const now = new Date('2026-01-01T00:00:00Z');

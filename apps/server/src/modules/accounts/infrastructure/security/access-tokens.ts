@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { jwtVerify, SignJWT } from 'jose';
 import type { Config } from '@/platform/config/config.js';
 import { CONFIG } from '@/platform/config/config.module.js';
-import { SessionPolicy } from '../../domain/policy/session.policy.js';
+import { SessionPolicy } from '@/modules/accounts/domain/policy/session.policy.js';
 
 export type AccessTokenClaims = { memberId: string; sessionId: string };
 

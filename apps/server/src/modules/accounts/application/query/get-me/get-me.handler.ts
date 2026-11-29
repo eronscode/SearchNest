@@ -1,9 +1,9 @@
 import { type IQueryHandler, QueryBus, QueryHandler } from '@nestjs/cqrs';
 import type { MeResponse } from '@searchnest/contracts';
 import { DataSource } from 'typeorm';
-import { InvalidSessionError } from '../../../domain/error/accounts.errors.js';
-import { MemberEntity } from '../../../infrastructure/database/entity/member.entity.js';
-import { GetWorkspaceAccessQuery } from '../get-workspace-access/get-workspace-access.query.js';
+import { InvalidSessionError } from '@/modules/accounts/domain/error/accounts.errors.js';
+import { MemberEntity } from '@/modules/accounts/infrastructure/database/entity/member.entity.js';
+import { GetWorkspaceAccessQuery } from '@/modules/accounts/application/query/get-workspace-access/get-workspace-access.query.js';
 import { GetMeQuery } from './get-me.query.js';
 
 @QueryHandler(GetMeQuery)

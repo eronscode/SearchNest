@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RefreshToken } from '../../../../domain/value-object/refresh-token.value-object.js';
+import { RefreshToken } from '@/modules/accounts/domain/value-object/refresh-token.value-object.js';
 
 const sessionId = '0b9f7c8e-2d4a-4c1b-9e3f-5a6b7c8d9e0f';
 

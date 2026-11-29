@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { IsNull } from 'typeorm';
 import { Transactions } from '@/platform/database/transactions.js';
-import type { Session } from '../../../domain/entity/session.entity.js';
-import type { SessionRepository } from '../../../domain/repository/session.repository.interface.js';
-import { SessionEntity } from '../entity/session.entity.js';
-import { SessionMapper } from '../mapper/session.mapper.js';
+import type { Session } from '@/modules/accounts/domain/entity/session.entity.js';
+import type { SessionRepository } from '@/modules/accounts/domain/repository/session.repository.interface.js';
+import { SessionEntity } from '@/modules/accounts/infrastructure/database/entity/session.entity.js';
+import { SessionMapper } from '@/modules/accounts/infrastructure/database/mapper/session.mapper.js';
 
 @Injectable()
 export class SessionRepositoryImpl implements SessionRepository {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MemberTokenPolicy } from '../../../../domain/policy/member-token.policy.js';
+import { MemberTokenPolicy } from '@/modules/accounts/domain/policy/member-token.policy.js';
 
 describe('MemberTokenPolicy', () => {
   const now = new Date('2026-01-01T00:00:00Z');

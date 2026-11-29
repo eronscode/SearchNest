@@ -1,11 +1,11 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { Transactions } from '@/platform/database/transactions.js';
-import type { SessionRepository } from '../../../domain/repository/session.repository.interface.js';
-import { RefreshToken } from '../../../domain/value-object/refresh-token.value-object.js';
-import { TokenSecrets } from '../../../infrastructure/security/token-secrets.js';
+import type { SessionRepository } from '@/modules/accounts/domain/repository/session.repository.interface.js';
+import { RefreshToken } from '@/modules/accounts/domain/value-object/refresh-token.value-object.js';
+import { TokenSecrets } from '@/modules/accounts/infrastructure/security/token-secrets.js';
 import { LogOutCommand } from './log-out.command.js';
-import { SESSION_REPOSITORY } from '../../../accounts.tokens.js';
+import { SESSION_REPOSITORY } from '@/modules/accounts/accounts.tokens.js';
 
 @CommandHandler(LogOutCommand)
 export class LogOutHandler implements ICommandHandler<LogOutCommand> {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Member } from '../../../../domain/entity/member.entity.js';
-import { EmailAddress } from '../../../../domain/value-object/email-address.value-object.js';
+import { Member } from '@/modules/accounts/domain/entity/member.entity.js';
+import { EmailAddress } from '@/modules/accounts/domain/value-object/email-address.value-object.js';
 
 describe('Member', () => {
   it('registers unverified and keeps the first verification time', () => {

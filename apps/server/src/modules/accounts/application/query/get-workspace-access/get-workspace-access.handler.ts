@@ -2,8 +2,8 @@ import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import type { Permission } from '@searchnest/authorization';
 import { DataSource } from 'typeorm';
 import type { WorkspaceContext } from '@/platform/http/auth/auth-request.js';
-import { RolePermissionEntity } from '../../../infrastructure/database/entity/role-permission.entity.js';
-import { WorkspaceMemberEntity } from '../../../infrastructure/database/entity/workspace-member.entity.js';
+import { RolePermissionEntity } from '@/modules/accounts/infrastructure/database/entity/role-permission.entity.js';
+import { WorkspaceMemberEntity } from '@/modules/accounts/infrastructure/database/entity/workspace-member.entity.js';
 import { GetWorkspaceAccessQuery } from './get-workspace-access.query.js';
 
 type AccessRow = {

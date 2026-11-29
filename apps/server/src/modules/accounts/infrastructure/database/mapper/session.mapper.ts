@@ -1,5 +1,5 @@
-import { Session } from '../../../domain/entity/session.entity.js';
-import type { SessionEntity } from '../entity/session.entity.js';
+import { Session } from '@/modules/accounts/domain/entity/session.entity.js';
+import type { SessionEntity } from '@/modules/accounts/infrastructure/database/entity/session.entity.js';
 
 export const SessionMapper = {
   toDomain(row: SessionEntity): Session {

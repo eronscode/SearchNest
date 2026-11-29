@@ -1,6 +1,9 @@
 import { newId } from '@/shared/ids.js';
-import { InvalidTokenError } from '../error/accounts.errors.js';
-import { MemberTokenPolicy, type MemberTokenPurpose } from '../policy/member-token.policy.js';
+import { InvalidTokenError } from '@/modules/accounts/domain/error/accounts.errors.js';
+import {
+  MemberTokenPolicy,
+  type MemberTokenPurpose,
+} from '@/modules/accounts/domain/policy/member-token.policy.js';
 
 export type MemberTokenProps = {
   id: string;

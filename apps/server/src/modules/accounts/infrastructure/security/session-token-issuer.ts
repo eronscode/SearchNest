@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { SessionPolicy } from '../../domain/policy/session.policy.js';
-import { RefreshToken } from '../../domain/value-object/refresh-token.value-object.js';
+import { SessionPolicy } from '@/modules/accounts/domain/policy/session.policy.js';
+import { RefreshToken } from '@/modules/accounts/domain/value-object/refresh-token.value-object.js';
 import { AccessTokens } from './access-tokens.js';
 
 export type IssuedTokens = {

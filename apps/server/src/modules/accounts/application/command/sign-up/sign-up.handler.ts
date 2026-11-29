@@ -1,15 +1,15 @@
 import { Inject, Logger } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { Transactions } from '@/platform/database/transactions.js';
-import { Member } from '../../../domain/entity/member.entity.js';
-import { EmailAlreadyRegisteredError } from '../../../domain/error/accounts.errors.js';
-import type { MemberRepository } from '../../../domain/repository/member.repository.interface.js';
-import { EmailAddress } from '../../../domain/value-object/email-address.value-object.js';
-import { AccountEmails } from '../../../infrastructure/email/account-emails.js';
-import { PasswordHasher } from '../../../infrastructure/security/password-hasher.js';
-import { MemberTokenIssuer } from '../../../infrastructure/security/member-token-issuer.js';
+import { Member } from '@/modules/accounts/domain/entity/member.entity.js';
+import { EmailAlreadyRegisteredError } from '@/modules/accounts/domain/error/accounts.errors.js';
+import type { MemberRepository } from '@/modules/accounts/domain/repository/member.repository.interface.js';
+import { EmailAddress } from '@/modules/accounts/domain/value-object/email-address.value-object.js';
+import { AccountEmails } from '@/modules/accounts/infrastructure/email/account-emails.js';
+import { PasswordHasher } from '@/modules/accounts/infrastructure/security/password-hasher.js';
+import { MemberTokenIssuer } from '@/modules/accounts/infrastructure/security/member-token-issuer.js';
 import { SignUpCommand } from './sign-up.command.js';
-import { MEMBER_REPOSITORY } from '../../../accounts.tokens.js';
+import { MEMBER_REPOSITORY } from '@/modules/accounts/accounts.tokens.js';
 
 @CommandHandler(SignUpCommand)
 export class SignUpHandler implements ICommandHandler<SignUpCommand> {

@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { IssuedTokens } from '../../../infrastructure/security/session-token-issuer.js';
+import type { IssuedTokens } from '@/modules/accounts/infrastructure/security/session-token-issuer.js';
 
 export class LogInCommand extends Command<IssuedTokens> {
   constructor(
