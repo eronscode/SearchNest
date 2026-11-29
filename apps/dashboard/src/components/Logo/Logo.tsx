@@ -1,51 +1,35 @@
 import { BRAND_NAME } from '@/config/constants';
 import { cn } from '@/utils/cn';
+import { LogoMark } from './LogoMark';
 
 const sizes = {
-  sm: { text: 'text-[15px]', mark: 'size-6 text-[15px] rounded-[6px]' },
-  md: { text: 'text-[18px]', mark: 'size-7 text-[17px] rounded-[7px]' },
-  lg: { text: 'text-[26px]', mark: 'size-9 text-[22px] rounded-[9px]' },
+  sm: { mark: 'size-6', text: 'text-[16px]', gap: 'gap-1.5' },
+  md: { mark: 'size-7', text: 'text-[19px]', gap: 'gap-2' },
+  lg: { mark: 'size-10', text: 'text-[28px]', gap: 'gap-2.5' },
 } as const;
 
 export type LogoProps = {
-  variant?: 'wordmark' | 'mark';
+  variant?: 'full' | 'mark';
   size?: keyof typeof sizes;
   className?: string;
 };
 
-export const Logo = ({ variant = 'wordmark', size = 'md', className }: LogoProps) => {
-  if (variant === 'mark') {
-    return (
-      <span
-        role="img"
-        aria-label={BRAND_NAME}
-        className={cn(
-          'inline-grid place-items-center bg-accent pb-[0.08em] leading-none font-bold tracking-tight text-on-accent',
-          sizes[size].mark,
-          className,
-        )}
-      >
-        <span aria-hidden>s</span>
-      </span>
-    );
-  }
+export const Logo = ({ variant = 'full', size = 'md', className }: LogoProps) => {
+  const { mark, text, gap } = sizes[size];
 
   return (
     <span
       role="img"
       aria-label={BRAND_NAME}
-      className={cn(
-        'inline-flex leading-none font-semibold tracking-[-0.04em]',
-        sizes[size].text,
-        className,
-      )}
+      className={cn('inline-flex items-center', gap, className)}
     >
-      <span aria-hidden className="text-fg">
-        search
-      </span>
-      <span aria-hidden className="text-accent-text">
-        nest
-      </span>
+      <LogoMark className={cn('shrink-0', mark)} />
+      {variant === 'full' && (
+        <span aria-hidden className={cn('leading-none font-bold tracking-[-0.03em]', text)}>
+          <span className="text-fg">Search</span>
+          <span className="text-accent-text">Nest</span>
+        </span>
+      )}
     </span>
   );
 };
