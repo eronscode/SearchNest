@@ -11,12 +11,12 @@ module: when in doubt, look at how it does something.
 ```
 src/
   modules/      business modules: accounts, api-keys, indexes, imports, search, search-pages, insights
-  platform/     plumbing shared by all modules (config, database, http, email, queues, events…)
+  platform/     plumbing shared by all modules (config, database, http, email, queues, storage, events…)
   shared/       tiny helpers with no dependencies (AppError, ids)
   modules.ts    the list of modules and their databases
 test/
   setup/        shared test setup (@test/setup/...)
-  fakes/        in-memory queue and email provider
+  fakes/        in-memory queue, email provider and file storage
   unit/, integration/   tests of platform code
 ```
 

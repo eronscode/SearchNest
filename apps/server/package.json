@@ -25,8 +25,11 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1179.0",
     "@aws-sdk/client-sesv2": "^3.1178.0",
     "@aws-sdk/client-sqs": "^3.1178.0",
+    "@aws-sdk/lib-storage": "^3.1179.0",
+    "@aws-sdk/s3-request-presigner": "^3.1179.0",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/cqrs": "^12.1.3",

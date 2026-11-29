@@ -26,6 +26,11 @@ const env = {
   ),
   REDIS_URL: testRedisUrl(process.env.REDIS_URL ?? 'redis://localhost:6379'),
   OPENSEARCH_URL: process.env.OPENSEARCH_URL ?? 'http://localhost:9200',
+  OPENSEARCH_INDEX_PREFIX: 'searchnest-test',
+  SQS_WRITES_QUEUE_URL: '',
+  SQS_EMAILS_QUEUE_URL: '',
+  S3_UPLOADS_BUCKET: '',
+  MAX_UPLOAD_BYTES: String(1024 * 1024),
   JWT_SECRET: 'test-secret-that-is-at-least-32-characters',
   EMAIL_PROVIDER: 'log',
 };
