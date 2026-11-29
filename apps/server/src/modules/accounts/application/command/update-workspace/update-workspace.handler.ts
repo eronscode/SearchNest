@@ -1,9 +1,9 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { Transactions } from '@/platform/database/transactions.js';
-import type { WorkspaceRepository } from '../../../domain/repository/workspace.repository.interface.js';
+import type { WorkspaceRepository } from '@/modules/accounts/domain/repository/workspace.repository.interface.js';
 import { UpdateWorkspaceCommand } from './update-workspace.command.js';
-import { WORKSPACE_REPOSITORY } from '../../../accounts.tokens.js';
+import { WORKSPACE_REPOSITORY } from '@/modules/accounts/accounts.tokens.js';
 
 @CommandHandler(UpdateWorkspaceCommand)
 export class UpdateWorkspaceHandler implements ICommandHandler<UpdateWorkspaceCommand> {

@@ -1,16 +1,16 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { Transactions } from '@/platform/database/transactions.js';
-import { InvalidSessionError } from '../../../domain/error/accounts.errors.js';
-import type { SessionRepository } from '../../../domain/repository/session.repository.interface.js';
-import { RefreshToken } from '../../../domain/value-object/refresh-token.value-object.js';
+import { InvalidSessionError } from '@/modules/accounts/domain/error/accounts.errors.js';
+import type { SessionRepository } from '@/modules/accounts/domain/repository/session.repository.interface.js';
+import { RefreshToken } from '@/modules/accounts/domain/value-object/refresh-token.value-object.js';
 import {
   type IssuedTokens,
   SessionTokenIssuer,
-} from '../../../infrastructure/security/session-token-issuer.js';
-import { TokenSecrets } from '../../../infrastructure/security/token-secrets.js';
+} from '@/modules/accounts/infrastructure/security/session-token-issuer.js';
+import { TokenSecrets } from '@/modules/accounts/infrastructure/security/token-secrets.js';
 import { RefreshSessionCommand } from './refresh-session.command.js';
-import { SESSION_REPOSITORY } from '../../../accounts.tokens.js';
+import { SESSION_REPOSITORY } from '@/modules/accounts/accounts.tokens.js';
 
 @CommandHandler(RefreshSessionCommand)
 export class RefreshSessionHandler implements ICommandHandler<RefreshSessionCommand> {

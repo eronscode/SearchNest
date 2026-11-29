@@ -1,5 +1,5 @@
-import { Workspace } from '../../../domain/entity/workspace.entity.js';
-import type { WorkspaceEntity } from '../entity/workspace.entity.js';
+import { Workspace } from '@/modules/accounts/domain/entity/workspace.entity.js';
+import type { WorkspaceEntity } from '@/modules/accounts/infrastructure/database/entity/workspace.entity.js';
 
 export const WorkspaceMapper = {
   toDomain(row: WorkspaceEntity): Workspace {

@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { IsNull } from 'typeorm';
 import { Transactions } from '@/platform/database/transactions.js';
-import type { MemberToken } from '../../../domain/entity/member-token.entity.js';
-import type { MemberTokenPurpose } from '../../../domain/policy/member-token.policy.js';
-import type { MemberTokenRepository } from '../../../domain/repository/member-token.repository.interface.js';
-import { MemberTokenEntity } from '../entity/member-token.entity.js';
-import { MemberTokenMapper } from '../mapper/member-token.mapper.js';
+import type { MemberToken } from '@/modules/accounts/domain/entity/member-token.entity.js';
+import type { MemberTokenPurpose } from '@/modules/accounts/domain/policy/member-token.policy.js';
+import type { MemberTokenRepository } from '@/modules/accounts/domain/repository/member-token.repository.interface.js';
+import { MemberTokenEntity } from '@/modules/accounts/infrastructure/database/entity/member-token.entity.js';
+import { MemberTokenMapper } from '@/modules/accounts/infrastructure/database/mapper/member-token.mapper.js';
 
 @Injectable()
 export class MemberTokenRepositoryImpl implements MemberTokenRepository {

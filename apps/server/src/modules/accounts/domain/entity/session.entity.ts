@@ -1,5 +1,5 @@
 import { newId } from '@/shared/ids.js';
-import { SessionPolicy } from '../policy/session.policy.js';
+import { SessionPolicy } from '@/modules/accounts/domain/policy/session.policy.js';
 
 export type SessionProps = {
   id: string;

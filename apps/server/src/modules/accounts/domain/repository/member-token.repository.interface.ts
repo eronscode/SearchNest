@@ -1,5 +1,5 @@
-import type { MemberToken } from '../entity/member-token.entity.js';
-import type { MemberTokenPurpose } from '../policy/member-token.policy.js';
+import type { MemberToken } from '@/modules/accounts/domain/entity/member-token.entity.js';
+import type { MemberTokenPurpose } from '@/modules/accounts/domain/policy/member-token.policy.js';
 
 export interface MemberTokenRepository {
   findByHash(

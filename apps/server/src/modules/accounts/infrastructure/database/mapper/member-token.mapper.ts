@@ -1,5 +1,5 @@
-import { MemberToken } from '../../../domain/entity/member-token.entity.js';
-import type { MemberTokenEntity } from '../entity/member-token.entity.js';
+import { MemberToken } from '@/modules/accounts/domain/entity/member-token.entity.js';
+import type { MemberTokenEntity } from '@/modules/accounts/infrastructure/database/entity/member-token.entity.js';
 
 export const MemberTokenMapper = {
   toDomain(row: MemberTokenEntity): MemberToken {

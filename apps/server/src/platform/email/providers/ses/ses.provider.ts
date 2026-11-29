@@ -1,6 +1,6 @@
 import { SendEmailCommand, type SESv2Client } from '@aws-sdk/client-sesv2';
-import type { EmailMessage } from '../../email-message.js';
-import type { EmailProvider } from '../email-provider.js';
+import type { EmailMessage } from '@/platform/email/email-message.js';
+import type { EmailProvider } from '@/platform/email/providers/email-provider.js';
 
 export class SesEmailProvider implements EmailProvider {
   constructor(

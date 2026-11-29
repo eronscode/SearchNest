@@ -1,4 +1,4 @@
-import type { Session } from '../entity/session.entity.js';
+import type { Session } from '@/modules/accounts/domain/entity/session.entity.js';
 
 export interface SessionRepository {
   findById(id: string, options?: { lock?: boolean }): Promise<Session | undefined>;

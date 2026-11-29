@@ -2,22 +2,22 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { BuiltInRole } from '@searchnest/authorization';
 import { Transactions } from '@/platform/database/transactions.js';
-import { WorkspaceMember } from '../../../domain/entity/workspace-member.entity.js';
-import { Workspace } from '../../../domain/entity/workspace.entity.js';
+import { WorkspaceMember } from '@/modules/accounts/domain/entity/workspace-member.entity.js';
+import { Workspace } from '@/modules/accounts/domain/entity/workspace.entity.js';
 import {
   InvalidSessionError,
   WorkspaceLimitReachedError,
-} from '../../../domain/error/accounts.errors.js';
-import { WorkspacePolicy } from '../../../domain/policy/workspace.policy.js';
-import type { MemberRepository } from '../../../domain/repository/member.repository.interface.js';
-import type { RoleRepository } from '../../../domain/repository/role.repository.interface.js';
-import type { WorkspaceRepository } from '../../../domain/repository/workspace.repository.interface.js';
+} from '@/modules/accounts/domain/error/accounts.errors.js';
+import { WorkspacePolicy } from '@/modules/accounts/domain/policy/workspace.policy.js';
+import type { MemberRepository } from '@/modules/accounts/domain/repository/member.repository.interface.js';
+import type { RoleRepository } from '@/modules/accounts/domain/repository/role.repository.interface.js';
+import type { WorkspaceRepository } from '@/modules/accounts/domain/repository/workspace.repository.interface.js';
 import { CreateWorkspaceCommand } from './create-workspace.command.js';
 import {
   MEMBER_REPOSITORY,
   ROLE_REPOSITORY,
   WORKSPACE_REPOSITORY,
-} from '../../../accounts.tokens.js';
+} from '@/modules/accounts/accounts.tokens.js';
 
 @CommandHandler(CreateWorkspaceCommand)
 export class CreateWorkspaceHandler implements ICommandHandler<CreateWorkspaceCommand> {

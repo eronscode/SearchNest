@@ -7,7 +7,7 @@ import {
   ManyToOne,
   PrimaryColumn,
 } from 'typeorm';
-import type { MemberTokenPurpose } from '../../../domain/policy/member-token.policy.js';
+import type { MemberTokenPurpose } from '@/modules/accounts/domain/policy/member-token.policy.js';
 import { MemberEntity } from './member.entity.js';
 
 @Entity({ schema: 'accounts', name: 'member_tokens' })

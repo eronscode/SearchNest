@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WorkspacePolicy } from '../../../../domain/policy/workspace.policy.js';
+import { WorkspacePolicy } from '@/modules/accounts/domain/policy/workspace.policy.js';
 
 describe('WorkspacePolicy', () => {
   it('lets a Member create one workspace', () => {

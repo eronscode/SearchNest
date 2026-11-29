@@ -1,9 +1,9 @@
 import { type CanActivate, type ExecutionContext, Inject, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { AuthRequest } from '../auth-request.js';
-import { UnauthenticatedError } from '../auth.errors.js';
-import { ACCESS_TOKEN_VERIFIER, type AccessTokenVerifier } from '../ports.js';
-import { IS_PUBLIC } from '../public.decorator.js';
+import type { AuthRequest } from '@/platform/http/auth/auth-request.js';
+import { UnauthenticatedError } from '@/platform/http/auth/auth.errors.js';
+import { ACCESS_TOKEN_VERIFIER, type AccessTokenVerifier } from '@/platform/http/auth/ports.js';
+import { IS_PUBLIC } from '@/platform/http/auth/public.decorator.js';
 
 @Injectable()
 export class AuthenticationGuard implements CanActivate {

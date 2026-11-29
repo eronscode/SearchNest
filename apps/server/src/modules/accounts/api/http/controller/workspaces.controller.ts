@@ -15,9 +15,9 @@ import {
   RequireWorkspaceMember,
 } from '@/platform/http/auth/require-permission.decorator.js';
 import { ZodValidationPipe } from '@/platform/http/validation/zod-validation.pipe.js';
-import { CreateWorkspaceCommand } from '../../../application/command/create-workspace/create-workspace.command.js';
-import { UpdateWorkspaceCommand } from '../../../application/command/update-workspace/update-workspace.command.js';
-import { GetWorkspaceAccessQuery } from '../../../application/query/get-workspace-access/get-workspace-access.query.js';
+import { CreateWorkspaceCommand } from '@/modules/accounts/application/command/create-workspace/create-workspace.command.js';
+import { UpdateWorkspaceCommand } from '@/modules/accounts/application/command/update-workspace/update-workspace.command.js';
+import { GetWorkspaceAccessQuery } from '@/modules/accounts/application/query/get-workspace-access/get-workspace-access.query.js';
 
 const toResponse = (workspace: WorkspaceContext): WorkspaceResponse => ({
   id: workspace.workspaceId,

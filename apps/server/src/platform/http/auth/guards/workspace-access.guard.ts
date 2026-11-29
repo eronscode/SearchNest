@@ -1,13 +1,16 @@
 import { type CanActivate, type ExecutionContext, Inject, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { can } from '@searchnest/authorization';
-import type { AuthRequest } from '../auth-request.js';
-import { PermissionDeniedError, WorkspaceNotFoundError } from '../auth.errors.js';
-import { WORKSPACE_ACCESS_RESOLVER, type WorkspaceAccessResolver } from '../ports.js';
+import type { AuthRequest } from '@/platform/http/auth/auth-request.js';
+import { PermissionDeniedError, WorkspaceNotFoundError } from '@/platform/http/auth/auth.errors.js';
+import {
+  WORKSPACE_ACCESS_RESOLVER,
+  type WorkspaceAccessResolver,
+} from '@/platform/http/auth/ports.js';
 import {
   WORKSPACE_ACCESS,
   type WorkspaceAccessRequirement,
-} from '../require-permission.decorator.js';
+} from '@/platform/http/auth/require-permission.decorator.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 

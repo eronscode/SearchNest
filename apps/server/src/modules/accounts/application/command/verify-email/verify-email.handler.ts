@@ -1,12 +1,12 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { Transactions } from '@/platform/database/transactions.js';
-import { InvalidTokenError } from '../../../domain/error/accounts.errors.js';
-import type { MemberTokenRepository } from '../../../domain/repository/member-token.repository.interface.js';
-import type { MemberRepository } from '../../../domain/repository/member.repository.interface.js';
-import { TokenSecrets } from '../../../infrastructure/security/token-secrets.js';
+import { InvalidTokenError } from '@/modules/accounts/domain/error/accounts.errors.js';
+import type { MemberTokenRepository } from '@/modules/accounts/domain/repository/member-token.repository.interface.js';
+import type { MemberRepository } from '@/modules/accounts/domain/repository/member.repository.interface.js';
+import { TokenSecrets } from '@/modules/accounts/infrastructure/security/token-secrets.js';
 import { VerifyEmailCommand } from './verify-email.command.js';
-import { MEMBER_REPOSITORY, MEMBER_TOKEN_REPOSITORY } from '../../../accounts.tokens.js';
+import { MEMBER_REPOSITORY, MEMBER_TOKEN_REPOSITORY } from '@/modules/accounts/accounts.tokens.js';
 
 @CommandHandler(VerifyEmailCommand)
 export class VerifyEmailHandler implements ICommandHandler<VerifyEmailCommand> {

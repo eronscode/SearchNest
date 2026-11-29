@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Session } from '../../../../domain/entity/session.entity.js';
+import { Session } from '@/modules/accounts/domain/entity/session.entity.js';
 
 const start = (now: Date) =>
   Session.start({ memberId: 'm1', tokenHash: 'h1', userAgent: null, ip: null, now });

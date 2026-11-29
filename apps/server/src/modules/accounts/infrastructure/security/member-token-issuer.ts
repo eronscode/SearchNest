@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { MemberToken } from '../../domain/entity/member-token.entity.js';
-import type { MemberTokenPurpose } from '../../domain/policy/member-token.policy.js';
-import type { MemberTokenRepository } from '../../domain/repository/member-token.repository.interface.js';
+import { MemberToken } from '@/modules/accounts/domain/entity/member-token.entity.js';
+import type { MemberTokenPurpose } from '@/modules/accounts/domain/policy/member-token.policy.js';
+import type { MemberTokenRepository } from '@/modules/accounts/domain/repository/member-token.repository.interface.js';
 import { TokenSecrets } from './token-secrets.js';
-import { MEMBER_TOKEN_REPOSITORY } from '../../accounts.tokens.js';
+import { MEMBER_TOKEN_REPOSITORY } from '@/modules/accounts/accounts.tokens.js';
 
 @Injectable()
 export class MemberTokenIssuer {

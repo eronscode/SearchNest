@@ -1,5 +1,5 @@
-import type { WorkspaceMember } from '../entity/workspace-member.entity.js';
-import type { Workspace } from '../entity/workspace.entity.js';
+import type { WorkspaceMember } from '@/modules/accounts/domain/entity/workspace-member.entity.js';
+import type { Workspace } from '@/modules/accounts/domain/entity/workspace.entity.js';
 
 export interface WorkspaceRepository {
   findById(id: string, options?: { lock?: boolean }): Promise<Workspace | undefined>;
