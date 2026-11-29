@@ -39,7 +39,9 @@ jobs:
         run: pnpm typecheck
 
       - name: Start Postgres, Redis and OpenSearch
-        run: docker compose up -d --wait
+        run: |
+          pnpm env:init
+          pnpm services:up
 
       - name: Tests
         run: pnpm test
@@ -49,4 +51,4 @@ jobs:
 
       - name: Service logs on failure
         if: failure()
-        run: docker compose logs --tail 200
+        run: bash scripts/compose.sh logs --tail 200

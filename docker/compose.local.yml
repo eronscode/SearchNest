@@ -1,0 +1,128 @@
+x-server: &server
+  image: searchnest-server:local
+  build:
+    context: .
+    dockerfile: apps/server/Dockerfile
+  env_file: apps/server/.env
+  environment:
+    DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    REDIS_URL: redis://redis:6379
+    OPENSEARCH_URL: http://opensearch:9200
+    AWS_ENDPOINT_URL_SQS: http://elasticmq:9324
+    SQS_EMAILS_QUEUE_URL: http://elasticmq:9324/000000000000/searchnest-emails
+    SMTP_URL: smtp://mailpit:1025
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Run pnpm env:init}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run pnpm env:init}
+      POSTGRES_DB: ${POSTGRES_DB:?Run pnpm env:init}
+    ports:
+      - '${POSTGRES_PORT:?Run pnpm env:init}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - '${REDIS_PORT:?Run pnpm env:init}:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  opensearch:
+    image: opensearchproject/opensearch:3.10.1
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: 'true'
+      DISABLE_INSTALL_DEMO_CONFIG: 'true'
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - '${OPENSEARCH_PORT:?Run pnpm env:init}:9200'
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fs http://localhost:9200/_cluster/health || exit 1']
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  elasticmq:
+    image: softwaremill/elasticmq-native:1.7.1
+    ports:
+      - '${ELASTICMQ_PORT:?Run pnpm env:init}:9324'
+    volumes:
+      - ./docker/elasticmq.conf:/opt/elasticmq.conf:ro
+
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    ports:
+      - '${MAILPIT_SMTP_PORT:?Run pnpm env:init}:1025'
+      - '${MAILPIT_UI_PORT:?Run pnpm env:init}:8025'
+
+  migrate:
+    <<: *server
+    profiles: [app]
+    command: ['node', 'dist/db.js', 'migrate']
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *server
+    profiles: [app]
+    command: ['node', 'dist/main.api.js']
+    restart: unless-stopped
+    ports:
+      - '${API_PORT:?Run pnpm env:init}:${API_PORT}'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      elasticmq:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+
+  worker:
+    <<: *server
+    profiles: [app]
+    command: ['node', 'dist/main.worker.js']
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      elasticmq:
+        condition: service_started
+      mailpit:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+
+  dashboard:
+    profiles: [app]
+    image: searchnest-dashboard:local
+    build:
+      context: .
+      dockerfile: apps/dashboard/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:?Run pnpm env:init}
+    restart: unless-stopped
+    ports:
+      - '${DASHBOARD_PORT:?Run pnpm env:init}:80'
+
+volumes:
+  postgres-data:
+  opensearch-data:

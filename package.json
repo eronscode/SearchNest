@@ -8,7 +8,15 @@
   },
   "scripts": {
     "prepare": "husky",
+    "env:init": "bash scripts/env-init.sh",
     "dev": "turbo run dev",
+    "dev:api": "turbo run dev --filter=@searchnest/server",
+    "dev:worker": "pnpm --filter @searchnest/server dev:worker",
+    "dev:dashboard": "turbo run dev --filter=@searchnest/dashboard",
+    "services:up": "bash scripts/compose.sh up -d --wait postgres redis opensearch elasticmq mailpit",
+    "services:down": "bash scripts/compose.sh down",
+    "docker:up": "bash scripts/compose.sh --profile app up --build",
+    "docker:down": "bash scripts/compose.sh --profile app down",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
@@ -19,11 +27,7 @@
     "db:migration:create": "pnpm --filter @searchnest/server db:migration:create",
     "db:migration:generate": "pnpm --filter @searchnest/server db:migration:generate",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "services:up": "docker compose up -d --wait",
-    "services:down": "docker compose down",
-    "app:up": "docker compose --profile app up --build",
-    "app:down": "docker compose --profile app down"
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.0",
