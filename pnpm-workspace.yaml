@@ -11,5 +11,5 @@ peerDependencyRules:
   allowedVersions:
     # typeorm-naming-strategies declares typeorm ^0.3 but works with 1.x (covered by test/migrations.test.ts).
     typeorm-naming-strategies>typeorm: '1'
-    # Optional peer for TypeORM's Redis query cache, which Searchnest doesn't use.
+    # Optional peer for TypeORM's Redis query cache, which SearchNest doesn't use.
     typeorm>ioredis: '6'

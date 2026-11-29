@@ -16,7 +16,7 @@ const ConfigSchema = z.object({
   EMAIL_PROVIDER: z.enum(['ses', 'resend', 'smtp', 'log']).default('log'),
   RESEND_API_KEY: z.string().optional(),
   SMTP_URL: z.string().optional(),
-  EMAIL_FROM: z.string().default('Searchnest <noreply@searchnest.dev>'),
+  EMAIL_FROM: z.string().default('SearchNest <noreply@searchnest.dev>'),
 });
 
 export type Config = {

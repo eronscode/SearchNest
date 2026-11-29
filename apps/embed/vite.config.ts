@@ -7,7 +7,7 @@ export default defineConfig({
     lib: {
       entry: 'src/main.ts',
       formats: ['iife'],
-      name: 'Searchnest',
+      name: 'SearchNest',
       fileName: () => 'embed.js',
     },
     cssCodeSplit: false,

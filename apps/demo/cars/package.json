@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Bob's Cars: a small static demo site that uses the Searchnest embed.",
+  "description": "Bob's Cars: a small static demo site that uses the SearchNest embed.",
   "scripts": {
     "dev": "vite",
     "build": "vite build"

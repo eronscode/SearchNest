@@ -6,7 +6,7 @@ describe('SmtpEmailProvider', () => {
   it('sends the rendered email from the configured address', async () => {
     const transport = createTransport({ jsonTransport: true });
     const sendMail = vi.spyOn(transport, 'sendMail');
-    const provider = new SmtpEmailProvider(transport, 'Searchnest <noreply@searchnest.dev>');
+    const provider = new SmtpEmailProvider(transport, 'SearchNest <noreply@searchnest.dev>');
 
     await provider.send({
       id: 'email-1',
@@ -17,7 +17,7 @@ describe('SmtpEmailProvider', () => {
     });
 
     expect(sendMail).toHaveBeenCalledWith({
-      from: 'Searchnest <noreply@searchnest.dev>',
+      from: 'SearchNest <noreply@searchnest.dev>',
       to: 'owner@example.com',
       subject: 'Verify your email',
       html: '<p>Verify</p>',

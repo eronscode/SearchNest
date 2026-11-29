@@ -9,11 +9,11 @@ export function Layout({ preview, children }: { preview: string; children: React
       <Preview>{preview}</Preview>
       <Body style={body}>
         <Section style={header}>
-          <Text style={wordmark}>Searchnest</Text>
+          <Text style={wordmark}>SearchNest</Text>
         </Section>
         <Container style={container}>{children}</Container>
         <Text style={copyright}>
-          © {new Date().getFullYear()} Searchnest · Site search with filters and insights
+          © {new Date().getFullYear()} SearchNest · Site search with filters and insights
         </Text>
       </Body>
     </Html>

@@ -1,23 +1,23 @@
-# Searchnest
+# SearchNest
 
 Site search with filters and insights, for any website.
 
-Searchnest is an open-source search platform for website owners. Import your data, set up a
+SearchNest is an open-source search platform for website owners. Import your data, set up a
 search page in the dashboard, and add one script to your site. Visitors get fast search with
 filters. You see what they search for, and which searches return nothing.
 
 It is for shops, marketplaces and catalog sites that want good search without building it.
 Search engines like Meilisearch or Typesense still leave you to build the import, the search
-page, the filters and the analytics. Searchnest is the finished product around the engine.
+page, the filters and the analytics. SearchNest is the finished product around the engine.
 
-> Searchnest is in early development. The features below are being built one at a time.
+> SearchNest is in early development. The features below are being built one at a time.
 
 ## Features
 
 - **Import from a file or the API.** Upload a CSV or JSON file in the dashboard, or send
   records from your own backend with a secret key. Adds, updates and deletes are applied in
   the order they were sent.
-- **Field detection.** Searchnest suggests the ID field and each field's type (text,
+- **Field detection.** SearchNest suggests the ID field and each field's type (text,
   category, number, yes/no, date, link, image link). You check and confirm them before
   anything is imported.
 - **Clear import results.** Each import shows its progress and lists every rejected record

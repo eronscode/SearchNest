@@ -2,11 +2,11 @@ import { Card, Layout } from '@/platform/email/components/index.js';
 
 export function PasswordChanged({ link }: { link: string }) {
   return (
-    <Layout preview="Your Searchnest password was changed">
+    <Layout preview="Your SearchNest password was changed">
       <Card.Container>
         <Card.Heading>Your password was changed</Card.Heading>
         <Card.Text>
-          The password for your Searchnest account was just changed, and every device was signed
+          The password for your SearchNest account was just changed, and every device was signed
           out.
         </Card.Text>
         <Card.Button href={link}>Sign in</Card.Button>
