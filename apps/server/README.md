@@ -43,6 +43,7 @@ modules/accounts/
   infrastructure/
     database/              schema.ts, entity/ (tables), mapper/, repository/ (…RepositoryImpl), migrations/
     security/, email/      injectable classes for one technology each
+                           (indexes: search/)
   api/
     http/                  controller/, cookie/
     auth/                  accounts only: implements the platform auth ports
@@ -57,7 +58,7 @@ Folders a module doesn't need are left out.
 
 | Layer             | May import                                                                                          |
 | ----------------- | --------------------------------------------------------------------------------------------------- |
-| `domain/`         | its own `domain/` and `src/shared/` only                                                            |
+| `domain/`         | its own `domain/`, `src/shared/` and the pure `@searchnest/fields` package only                     |
 | `application/`    | `domain/`, `infrastructure/`, `platform/`; command handlers never import `infrastructure/database/` |
 | `infrastructure/` | `domain/`, `platform/`; never `application/` or `api/`                                              |
 | `api/`            | `application/`, `platform/`; never `infrastructure/database/`                                       |

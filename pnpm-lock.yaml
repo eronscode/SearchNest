@@ -375,6 +375,9 @@ importers:
       '@searchnest/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@searchnest/fields':
+        specifier: workspace:*
+        version: link:../../packages/fields
       cookie-parser:
         specifier: ^1.4.7
         version: 1.4.7

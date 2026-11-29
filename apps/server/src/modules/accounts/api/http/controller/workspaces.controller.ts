@@ -18,14 +18,7 @@ import { ZodValidationPipe } from '@/platform/http/validation/zod-validation.pip
 import { CreateWorkspaceCommand } from '@/modules/accounts/application/command/create-workspace/create-workspace.command.js';
 import { UpdateWorkspaceCommand } from '@/modules/accounts/application/command/update-workspace/update-workspace.command.js';
 import { GetWorkspaceAccessQuery } from '@/modules/accounts/application/query/get-workspace-access/get-workspace-access.query.js';
-
-const toResponse = (workspace: WorkspaceContext): WorkspaceResponse => ({
-  id: workspace.workspaceId,
-  name: workspace.workspaceName,
-  joinedAt: workspace.joinedAt.toISOString(),
-  role: workspace.role,
-  permissions: workspace.permissions,
-});
+import { WorkspaceResponseMapper } from '@/modules/accounts/api/http/response/workspace.response.js';
 
 @Controller('workspaces')
 export class WorkspacesController {
@@ -46,13 +39,13 @@ export class WorkspacesController {
       new GetWorkspaceAccessQuery(member.memberId, id),
     );
     if (!workspace) throw new WorkspaceNotFoundError();
-    return toResponse(workspace);
+    return WorkspaceResponseMapper.toResponse(workspace);
   }
 
   @Get(':workspaceId')
   @RequireWorkspaceMember()
   get(@CurrentWorkspace() workspace: WorkspaceContext): WorkspaceResponse {
-    return toResponse(workspace);
+    return WorkspaceResponseMapper.toResponse(workspace);
   }
 
   @Patch(':workspaceId')

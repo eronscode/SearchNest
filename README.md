@@ -68,7 +68,8 @@ pnpm dev:dashboard
 The API runs on http://localhost:3000 and the dashboard on http://localhost:5173 (`API_PORT`
 and `DASHBOARD_PORT`). Its sign-up, sign-in, email verification and onboarding screens work
 today. After sign-in, `/` opens the Workspace's Indexes page at `/workspaces/<id>/indexes`; that
-page is a placeholder until Indexes are built. Account (change your name), Settings (rename the
+page is a placeholder until the dashboard's Indexes screens are built (the API for them works; see
+API). Account (change your name), Settings (rename the
 Workspace, for Owners and Admins; see its Members) and Forgot password work; inviting Members and changing email or
 password from Account come later. `/` opens the last Workspace used in this browser. `pnpm dev:worker` starts the worker, which sends
 the emails (see Emails). `pnpm dev` starts everything in one terminal instead.
@@ -148,6 +149,14 @@ All endpoints are under `/v1`. Requests and responses are typed in `packages/con
 | `POST /v1/workspaces`               | Create the Member's Workspace                       |
 | `GET /v1/workspaces/:workspaceId`   | The Workspace, with your role and permissions in it |
 | `PATCH /v1/workspaces/:workspaceId` | Rename the Workspace (needs `workspace:update`)     |
+
+Index endpoints, all under `/v1/workspaces/:workspaceId`:
+
+| Endpoint                                           | Description                                             |
+| -------------------------------------------------- | ------------------------------------------------------- |
+| `POST /indexes`, `GET /indexes`                    | Create an Index (setting up), list them                 |
+| `GET /indexes/:indexId`, `PATCH /indexes/:indexId` | The Index with its Fields and record count; rename      |
+| `PUT /indexes/:indexId/fields`                     | Confirm the Fields and the ID field; the Index is ready |
 
 Signing in with the right password but an unverified email answers 403 `email_not_verified`
 and sends a new verification link. Resetting a password signs out every session and sends a
