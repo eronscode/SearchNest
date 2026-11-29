@@ -1,6 +1,7 @@
 import { SESv2Client } from '@aws-sdk/client-sesv2';
 import { SQSClient } from '@aws-sdk/client-sqs';
 import { Global, Logger, Module } from '@nestjs/common';
+import { createTransport } from 'nodemailer';
 import type { Config } from '@/platform/config/config.js';
 import { CONFIG } from '@/platform/config/config.module.js';
 import type { Queue } from '@/platform/queues/queue.js';
@@ -11,6 +12,7 @@ import type { EmailProvider } from './providers/email-provider.js';
 import { LogEmailProvider } from './providers/log/log.provider.js';
 import { ResendEmailProvider } from './providers/resend/resend.provider.js';
 import { SesEmailProvider } from './providers/ses/ses.provider.js';
+import { SmtpEmailProvider } from './providers/smtp/smtp.provider.js';
 
 const missingQueue: Queue = {
   send: () => Promise.reject(new Error('SQS_EMAILS_QUEUE_URL is not set')),
@@ -40,6 +42,9 @@ const emailProviderProvider = {
       case 'resend':
         if (!config.email.resendApiKey) throw new Error('RESEND_API_KEY is not set');
         return new ResendEmailProvider(config.email.resendApiKey, config.email.from);
+      case 'smtp':
+        if (!config.email.smtpUrl) throw new Error('SMTP_URL is not set');
+        return new SmtpEmailProvider(createTransport(config.email.smtpUrl), config.email.from);
       case 'log':
         return new LogEmailProvider(new Logger('Email'));
     }

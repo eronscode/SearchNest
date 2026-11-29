@@ -1,0 +1,12 @@
+{
+  "title": {
+    "manage": "Indexes"
+  },
+  "description": {
+    "manage": "Each index is one searchable dataset with its own search page."
+  },
+  "empty-state": {
+    "title": "No indexes yet",
+    "description": "Creating indexes isn't available yet. It's the next part of Searchnest being built."
+  }
+}

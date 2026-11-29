@@ -126,14 +126,31 @@ describe('email verification', () => {
 });
 
 describe('log in', () => {
-  it('is refused until the email is verified', async () => {
+  it('is refused until the email is verified, and sends a new link', async () => {
     await signUp().expect(202);
+    const firstLink = lastLink();
 
     const response = await http()
       .post('/v1/auth/log-in')
       .send({ email: EMAIL, password: PASSWORD })
       .expect(403);
     expect(response.body.code).toBe('email_not_verified');
+    expect(api.sentEmails()).toHaveLength(2);
+
+    const newLink = lastLink();
+    await http().post('/v1/auth/verify-email').send({ token: firstLink }).expect(400);
+    await http().post('/v1/auth/verify-email').send({ token: newLink }).expect(204);
+    await logIn();
+  });
+
+  it('sends no link to an unverified email when the password is wrong', async () => {
+    await signUp().expect(202);
+
+    await http()
+      .post('/v1/auth/log-in')
+      .send({ email: EMAIL, password: 'wrong password' })
+      .expect(401);
+    expect(api.sentEmails()).toHaveLength(1);
   });
 
   it('gives the same error for a wrong password and an unknown email', async () => {
@@ -252,6 +269,7 @@ describe('onboarding', () => {
     expect(created.body).toEqual({
       id: expect.any(String),
       name: "Bob's Cars",
+      joinedAt: expect.any(String),
       role: 'owner',
       permissions: expect.arrayContaining(['workspace:delete', 'members:invite']),
     });
@@ -267,8 +285,63 @@ describe('onboarding', () => {
     expect(me.body).toMatchObject({
       firstName: 'Bob',
       lastName: 'Kessler',
-      workspaces: [{ id: created.body.id, name: "Bob's Cars", role: 'owner' }],
+      workspaces: [
+        { id: created.body.id, name: "Bob's Cars", role: 'owner', joinedAt: expect.any(String) },
+      ],
     });
     expect(me.body.workspaces[0].permissions).toHaveLength(14);
+  });
+});
+
+describe('password reset', () => {
+  const NEW_PASSWORD = 'a brand new password';
+  const requestReset = (email = EMAIL) =>
+    http().post('/v1/auth/password-reset').send({ email }).expect(202);
+  const resetPassword = (token: string, password = NEW_PASSWORD) =>
+    http().post('/v1/auth/reset-password').send({ token, password });
+
+  it('sends nothing for an unknown email, with the same answer', async () => {
+    await requestReset('nobody@example.com');
+
+    expect(api.sentEmails()).toEqual([]);
+  });
+
+  it('changes the password, signs out every session and works once', async () => {
+    await signUpAndVerify();
+    const { cookie } = await logIn();
+    api.emails.clear();
+
+    await requestReset();
+    expect(api.sentEmails()).toMatchObject([{ subject: 'Reset your password' }]);
+    const token = lastLink();
+    await resetPassword(token).expect(204);
+
+    expect(api.sentEmails().at(-1)).toMatchObject({ subject: 'Your password was changed' });
+    await http().post('/v1/auth/refresh').set('Cookie', cookie).expect(401);
+    await http().post('/v1/auth/log-in').send({ email: EMAIL, password: PASSWORD }).expect(401);
+    await http().post('/v1/auth/log-in').send({ email: EMAIL, password: NEW_PASSWORD }).expect(200);
+    await resetPassword(token, 'yet another password').expect(400);
+  });
+
+  it('verifies the email, since the link proves the Member owns it', async () => {
+    await signUp().expect(202);
+    api.emails.clear();
+
+    await requestReset();
+    await resetPassword(lastLink()).expect(204);
+
+    await http().post('/v1/auth/log-in').send({ email: EMAIL, password: NEW_PASSWORD }).expect(200);
+  });
+
+  it('rejects a short password before using the link', async () => {
+    await signUpAndVerify();
+    await requestReset();
+    const token = lastLink();
+
+    const response = await resetPassword(token, 'short').expect(422);
+    expect(response.body.errors.map((error: { pointer: string }) => error.pointer)).toEqual([
+      '#/password',
+    ]);
+    await resetPassword(token).expect(204);
   });
 });

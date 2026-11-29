@@ -1,0 +1,6 @@
+{
+  "email": "Enter an email address like name@company.com.",
+  "password-length": "Use at least {{min}} characters.",
+  "password-required": "Enter your password.",
+  "too-long": "Use {{max}} characters or fewer."
+}

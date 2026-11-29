@@ -1,0 +1,137 @@
+{
+  "title": {
+    "sign-up": "Create your account",
+    "log-in": "Sign in",
+    "check-email": "Check your email",
+    "verifying": "Verifying your email",
+    "verified": "Email verified",
+    "link-expired": "This link no longer works",
+    "onboarding": "Set up your workspace",
+    "forgot-password": "Reset your password",
+    "reset-sent": "Check your email",
+    "reset-password": "Choose a new password",
+    "password-changed": "Password changed"
+  },
+  "description": {
+    "sign-up": "We'll email you a link to verify your address.",
+    "log-in": "Welcome back.",
+    "check-email": "We sent a verification link to <bold>{{email}}</bold>. It works for 24 hours.",
+    "verified": "Your account is ready. Sign in to set up your workspace.",
+    "link-expired": "It has expired or was already used. We can send you a new one.",
+    "onboarding": "Two things before you start. You can change both later.",
+    "new-link-sent": "We sent a new link. Check your spam folder if you can't find it.",
+    "forgot-password": "Enter your email and we'll send you a link to choose a new password.",
+    "reset-sent": "If an account exists for <bold>{{email}}</bold>, we sent a link to reset your password. It works for 1 hour.",
+    "reset-password": "You'll be signed out on every device.",
+    "password-changed": "You're signed out on every device. Sign in with your new password.",
+    "reset-link-expired": "It has expired or was already used. Request a new one."
+  },
+  "forms": {
+    "labels": {
+      "email": "Email",
+      "password": "Password",
+      "first-name": "First name",
+      "last-name": "Last name",
+      "workspace-name": "Workspace name",
+      "new-password": "New password",
+      "role": "Role"
+    },
+    "placeholders": {
+      "email": "you@company.com",
+      "first-name": "Bob",
+      "last-name": "Kessler",
+      "workspace-name": "Bob's Cars"
+    },
+    "help": {
+      "workspace-name": "Usually your business or website name."
+    },
+    "errors": {
+      "first-name": "Enter your first name.",
+      "last-name": "Enter your last name.",
+      "workspace-name": "The workspace needs a name."
+    }
+  },
+  "actions": {
+    "create-account": "Create account",
+    "creating-account": "Creating account…",
+    "log-in": "Sign in",
+    "logging-in": "Signing in…",
+    "continue-to-log-in": "Continue to sign in",
+    "continue": "Continue",
+    "saving": "Saving…",
+    "send-new-link": "Send a new link",
+    "sending-new-link": "Sending…",
+    "use-different-email": "Use a different email",
+    "back-to-log-in": "Back to sign in",
+    "save": "Save",
+    "forgot-password": "Forgot password?",
+    "send-reset-link": "Send reset link",
+    "change-password": "Change password",
+    "changing-password": "Changing password…",
+    "request-new-link": "Request a new link"
+  },
+  "alt": {
+    "have-account": "Already have an account? <cta>Sign in</cta>",
+    "no-account": "Don't have an account? <cta>Sign up</cta>",
+    "already-verified": "Already verified? <cta>Sign in</cta>",
+    "resend-link": "Didn't get it? <cta>Send it again</cta>"
+  },
+  "account": {
+    "title": "Account",
+    "description": "Your name and email.",
+    "profile": {
+      "title": "Profile"
+    },
+    "email-help": "Changing your email isn't available yet.",
+    "alerts": {
+      "saved": "Your name is saved."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Workspace settings for {{workspace}}.",
+    "workspace": {
+      "title": "Workspace"
+    },
+    "name-help": "Shown in the dashboard. Visitors never see it.",
+    "name-read-only": "Only Owners and Admins can rename the workspace.",
+    "alerts": {
+      "renamed": "Workspace renamed."
+    }
+  },
+  "roles": {
+    "owner": {
+      "label": "Owner",
+      "description": "Everything, including deleting the workspace."
+    },
+    "admin": {
+      "label": "Admin",
+      "description": "Everything except deleting the workspace."
+    },
+    "editor": {
+      "label": "Editor",
+      "description": "Indexes, imports, Search pages and Insights. Can see keys."
+    },
+    "viewer": {
+      "label": "Viewer",
+      "description": "Can see everything except keys, and change nothing."
+    }
+  },
+  "members": {
+    "title": "Members",
+    "description": "People who can sign in to this workspace.",
+    "you": "You",
+    "joined": "Joined {{date}}",
+    "actions": {
+      "invite": "Invite member",
+      "send-invite": "Send invite",
+      "cancel": "Cancel"
+    },
+    "invite": {
+      "title": "Invite member",
+      "description": "They get an email with a link to join {{workspace}}.",
+      "email-placeholder": "name@company.com",
+      "not-available": "Invitations aren't available yet. They come in the next update."
+    }
+  }
+}

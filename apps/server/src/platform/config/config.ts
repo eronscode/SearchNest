@@ -13,8 +13,9 @@ const ConfigSchema = z.object({
   SQS_WRITES_QUEUE_URL: z.string().optional(),
   SQS_EMAILS_QUEUE_URL: z.string().optional(),
   S3_UPLOADS_BUCKET: z.string().optional(),
-  EMAIL_PROVIDER: z.enum(['ses', 'resend', 'log']).default('log'),
+  EMAIL_PROVIDER: z.enum(['ses', 'resend', 'smtp', 'log']).default('log'),
   RESEND_API_KEY: z.string().optional(),
+  SMTP_URL: z.string().optional(),
   EMAIL_FROM: z.string().default('Searchnest <noreply@searchnest.dev>'),
 });
 
@@ -33,7 +34,12 @@ export type Config = {
     emailsQueueUrl?: string;
     uploadsBucket?: string;
   };
-  email: { provider: 'ses' | 'resend' | 'log'; resendApiKey?: string; from: string };
+  email: {
+    provider: 'ses' | 'resend' | 'smtp' | 'log';
+    resendApiKey?: string;
+    smtpUrl?: string;
+    from: string;
+  };
 };
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -56,6 +62,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     email: {
       provider: parsed.EMAIL_PROVIDER,
       resendApiKey: parsed.RESEND_API_KEY,
+      smtpUrl: parsed.SMTP_URL,
       from: parsed.EMAIL_FROM,
     },
   };

@@ -9,6 +9,7 @@ import { GetWorkspaceAccessQuery } from './get-workspace-access.query.js';
 type AccessRow = {
   workspace_id: string;
   workspace_name: string;
+  joined_at: Date;
   role: string;
   permissions: (Permission | null)[];
 };
@@ -25,6 +26,7 @@ export class GetWorkspaceAccessHandler implements IQueryHandler<GetWorkspaceAcce
       .leftJoin(RolePermissionEntity, 'granted', 'granted.role_id = role.id')
       .select('workspace.id', 'workspace_id')
       .addSelect('workspace.name', 'workspace_name')
+      .addSelect('membership.created_at', 'joined_at')
       .addSelect('role.key', 'role')
       .addSelect('array_agg(granted.permission ORDER BY granted.permission)', 'permissions')
       .where('membership.member_id = :memberId', { memberId })
@@ -38,6 +40,7 @@ export class GetWorkspaceAccessHandler implements IQueryHandler<GetWorkspaceAcce
     return rows.map((row) => ({
       workspaceId: row.workspace_id,
       workspaceName: row.workspace_name,
+      joinedAt: row.joined_at,
       role: row.role,
       permissions: row.permissions.filter((permission) => permission !== null),
     }));

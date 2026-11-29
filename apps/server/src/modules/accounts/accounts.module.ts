@@ -11,6 +11,8 @@ import { WorkspacesController } from './api/http/controller/workspaces.controlle
 import { CreateWorkspaceHandler } from './application/command/create-workspace/create-workspace.handler.js';
 import { LogInHandler } from './application/command/log-in/log-in.handler.js';
 import { LogOutHandler } from './application/command/log-out/log-out.handler.js';
+import { RequestPasswordResetHandler } from './application/command/request-password-reset/request-password-reset.handler.js';
+import { ResetPasswordHandler } from './application/command/reset-password/reset-password.handler.js';
 import { RefreshSessionHandler } from './application/command/refresh-session/refresh-session.handler.js';
 import { SendVerificationEmailHandler } from './application/command/send-verification-email/send-verification-email.handler.js';
 import { SignUpHandler } from './application/command/sign-up/sign-up.handler.js';
@@ -29,7 +31,7 @@ import { AccessTokens } from './infrastructure/security/access-tokens.js';
 import { PasswordHasher } from './infrastructure/security/password-hasher.js';
 import { SessionTokenIssuer } from './infrastructure/security/session-token-issuer.js';
 import { TokenSecrets } from './infrastructure/security/token-secrets.js';
-import { VerificationTokenIssuer } from './infrastructure/security/verification-token-issuer.js';
+import { MemberTokenIssuer } from './infrastructure/security/member-token-issuer.js';
 import {
   MEMBER_REPOSITORY,
   MEMBER_TOKEN_REPOSITORY,
@@ -45,6 +47,8 @@ const commandHandlers = [
   LogInHandler,
   RefreshSessionHandler,
   LogOutHandler,
+  RequestPasswordResetHandler,
+  ResetPasswordHandler,
   UpdateMeHandler,
   CreateWorkspaceHandler,
   UpdateWorkspaceHandler,
@@ -70,7 +74,7 @@ const repositories = [
     PasswordHasher,
     TokenSecrets,
     SessionTokenIssuer,
-    VerificationTokenIssuer,
+    MemberTokenIssuer,
     AccountEmails,
     { provide: ACCESS_TOKEN_VERIFIER, useClass: AccountsAccessTokenVerifier },
     { provide: WORKSPACE_ACCESS_RESOLVER, useClass: AccountsWorkspaceAccessResolver },

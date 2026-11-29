@@ -22,6 +22,7 @@ import { GetWorkspaceAccessQuery } from '../../../application/query/get-workspac
 const toResponse = (workspace: WorkspaceContext): WorkspaceResponse => ({
   id: workspace.workspaceId,
   name: workspace.workspaceName,
+  joinedAt: workspace.joinedAt.toISOString(),
   role: workspace.role,
   permissions: workspace.permissions,
 });

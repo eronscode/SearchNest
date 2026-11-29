@@ -1,8 +1,6 @@
 import type { Permission } from '@searchnest/authorization';
 import { z } from 'zod';
-
-export const PASSWORD_MIN_LENGTH = 10;
-export const PASSWORD_MAX_LENGTH = 128;
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from './password.js';
 
 const email = z.email().max(320);
 const password = z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH);
@@ -22,6 +20,12 @@ export type VerifyEmailRequest = z.infer<typeof VerifyEmailRequest>;
 export const VerificationEmailRequest = z.object({ email });
 export type VerificationEmailRequest = z.infer<typeof VerificationEmailRequest>;
 
+export const PasswordResetRequest = z.object({ email });
+export type PasswordResetRequest = z.infer<typeof PasswordResetRequest>;
+
+export const ResetPasswordRequest = z.object({ token: z.string().min(1).max(200), password });
+export type ResetPasswordRequest = z.infer<typeof ResetPasswordRequest>;
+
 const personName = z.string().trim().min(1).max(100);
 
 export const UpdateMeRequest = z.object({ firstName: personName, lastName: personName });
@@ -38,6 +42,7 @@ export type UpdateWorkspaceRequest = z.infer<typeof UpdateWorkspaceRequest>;
 export type WorkspaceResponse = {
   id: string;
   name: string;
+  joinedAt: string;
   role: string;
   permissions: Permission[];
 };

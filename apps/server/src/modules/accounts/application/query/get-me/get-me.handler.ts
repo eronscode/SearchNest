@@ -23,9 +23,10 @@ export class GetMeHandler implements IQueryHandler<GetMeQuery> {
       email: member.email,
       firstName: member.firstName,
       lastName: member.lastName,
-      workspaces: workspaces.map(({ workspaceId, workspaceName, role, permissions }) => ({
+      workspaces: workspaces.map(({ workspaceId, workspaceName, joinedAt, role, permissions }) => ({
         id: workspaceId,
         name: workspaceName,
+        joinedAt: joinedAt.toISOString(),
         role,
         permissions,
       })),

@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-canvas: #f5f6f7;
+  --color-surface: #fdfdfd;
+  --color-surface-2: #f0f2f3;
+  --color-line: #e0e3e6;
+  --color-line-strong: #c9ced3;
+  --color-fg: #15191c;
+  --color-fg-2: #4f575e;
+  --color-fg-3: #687078;
+  --color-accent: #0b6b58;
+  --color-accent-hover: #095a4a;
+  --color-accent-soft: #e3f1ed;
+  --color-accent-text: #0a5c4c;
+  --color-on-accent: #f4faf8;
+  --color-warn: #8a4b06;
+  --color-warn-soft: #fbf0dc;
+  --color-danger: #a8261b;
+
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-card: 14px;
+
+  --shadow-card: 0 1px 2px rgb(21 30 28 / 0.05), 0 4px 16px rgb(21 30 28 / 0.05);
+  --shadow-ring: 0 0 0 3px rgb(11 107 88 / 0.22);
+}
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root[data-theme='dark'] {
+  --color-canvas: #0e1012;
+  --color-surface: #15181b;
+  --color-surface-2: #1b1f23;
+  --color-line: #262b30;
+  --color-line-strong: #353c42;
+  --color-fg: #e8ebed;
+  --color-fg-2: #a9b1b8;
+  --color-fg-3: #8c949b;
+  --color-accent: #3cbf9e;
+  --color-accent-hover: #5ccdb0;
+  --color-accent-soft: #12302a;
+  --color-accent-text: #6fd6bb;
+  --color-on-accent: #06211b;
+  --color-warn: #f0b45e;
+  --color-warn-soft: #2e2311;
+  --color-danger: #f08a7f;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-ring: 0 0 0 3px rgb(60 191 158 / 0.3);
+  color-scheme: dark;
+}
+
+@theme {
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-sheet-in: sheet-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-modal-in: modal-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+  }
+}
+
+@utility bg-dots {
+  background-image: radial-gradient(var(--color-line-strong) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-sm text-fg antialiased;
+  }
+
+  h1 {
+    @apply text-xl font-semibold tracking-tight;
+  }
+
+  :focus-visible {
+    @apply rounded-control shadow-ring outline-none;
+  }
+}
+
+@layer base {
+  a {
+    @apply text-accent-text hover:underline;
+  }
+}

@@ -2,6 +2,18 @@ import { fileURLToPath } from 'node:url';
 import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
 
+try {
+  process.loadEnvFile('.env');
+} catch {
+  // No .env file: use the environment and the defaults below.
+}
+
+function testDatabaseUrl(url: string): string {
+  const database = new URL(url);
+  database.pathname = `${database.pathname}_test`;
+  return database.toString();
+}
+
 function testRedisUrl(url: string): string {
   const redis = new URL(url);
   redis.pathname = '/1';
@@ -9,8 +21,9 @@ function testRedisUrl(url: string): string {
 }
 
 const env = {
-  DATABASE_URL:
+  DATABASE_URL: testDatabaseUrl(
     process.env.DATABASE_URL ?? 'postgres://searchnest:searchnest@localhost:5432/searchnest',
+  ),
   REDIS_URL: testRedisUrl(process.env.REDIS_URL ?? 'redis://localhost:6379'),
   OPENSEARCH_URL: process.env.OPENSEARCH_URL ?? 'http://localhost:9200',
   JWT_SECRET: 'test-secret-that-is-at-least-32-characters',

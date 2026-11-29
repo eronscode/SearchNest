@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "Request and response types shared by the server, dashboard and embed.",
   "files": [
     "dist"
