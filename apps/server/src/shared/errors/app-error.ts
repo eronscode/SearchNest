@@ -1,5 +1,11 @@
 export type AppErrorKind =
-  'bad_request' | 'validation' | 'unauthenticated' | 'forbidden' | 'not_found' | 'conflict';
+  | 'bad_request'
+  | 'validation'
+  | 'unauthenticated'
+  | 'forbidden'
+  | 'not_found'
+  | 'conflict'
+  | 'gone';
 
 export type FieldError = { pointer: string; detail: string };
 

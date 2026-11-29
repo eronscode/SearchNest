@@ -4,7 +4,12 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { REDIS } from '@/platform/cache/redis.js';
 import { OPENSEARCH } from '@/platform/opensearch/opensearch.module.js';
-import { resetAccounts, resetIndexes, startTestApi, type TestApi } from '@test/setup/api.js';
+import {
+  resetAccounts,
+  resetIndexesAndImports,
+  startTestApi,
+  type TestApi,
+} from '@test/setup/api.js';
 import { type SignedInOwner, signInOwnerWithWorkspace } from '@test/setup/members.js';
 
 const CAR_FIELDS = [
@@ -30,7 +35,7 @@ afterAll(() => api.app.close());
 
 beforeEach(async () => {
   await resetAccounts(api);
-  await resetIndexes(api);
+  await resetIndexesAndImports(api);
   await api.app.get<Redis>(REDIS).flushdb();
   api.emails.clear();
   owner = await signInOwnerWithWorkspace(api);

@@ -13,7 +13,7 @@ src/
   modules/      business modules: accounts, api-keys, indexes, imports, search, search-pages, insights
   platform/     plumbing shared by all modules (config, database, http, email, queues, storage, events…)
   shared/       tiny helpers with no dependencies (AppError, ids)
-  modules.ts    the list of modules and their databases
+  modules.ts    the list of modules, the worker-only modules and their databases
 test/
   setup/        shared test setup (@test/setup/...)
   fakes/        in-memory queue, email provider and file storage
@@ -43,9 +43,10 @@ modules/accounts/
   infrastructure/
     database/              schema.ts, entity/ (tables), mapper/, repository/ (…RepositoryImpl), migrations/
     security/, email/      injectable classes for one technology each
-                           (indexes: search/)
+                           (imports: parsing/, files/, outbox/; indexes: search/)
   api/
     http/                  controller/, cookie/
+    jobs/                  queue consumers and loops that run only in the worker
     auth/                  accounts only: implements the platform auth ports
   tests/
     unit/                  *.spec.ts, mirrors the source folders, may import internals
@@ -170,6 +171,14 @@ inside `transactions.run(...)`. A failing handler is logged and never fails the 
 Never ask a question through an event or a queue, and if two modules need each other, one side
 uses an event. Events whose loss would lose customer data (imports) go through an outbox table
 instead.
+
+For example, `imports` asks `indexes` for an Index with `GetIndexQuery` and hands it record
+batches with `WriteRecordsCommand`; `indexes` never calls `imports`. The writes queue consumer
+and the outbox relay live in `imports/api/jobs/` and are registered by `ImportsJobsModule`,
+which only the worker loads (`workerModules` in `modules.ts`). Jobs stop in
+`beforeApplicationShutdown`, which Nest runs before any module closes its database, Redis or
+OpenSearch connection, and pass an `AbortSignal` to the work they run so it can stop between
+batches.
 
 ## Configuration
 

@@ -1,0 +1,59 @@
+import { Inject } from '@nestjs/common';
+import { CommandHandler, type ICommandHandler, QueryBus } from '@nestjs/cqrs';
+import { GetIndexQuery } from '@/modules/indexes/index.js';
+import { Transactions } from '@/platform/database/transactions.js';
+import { FILE_STORAGE, type FileStorage } from '@/platform/storage/file-storage.js';
+import { Import } from '@/modules/imports/domain/entity/import.entity.js';
+import { OutboxMessage } from '@/modules/imports/domain/entity/outbox-message.entity.js';
+import {
+  IndexNotFoundError,
+  IndexNotReadyError,
+  UploadIncompleteError,
+  UploadNotFoundError,
+} from '@/modules/imports/domain/error/imports.errors.js';
+import type { ImportRepository } from '@/modules/imports/domain/repository/import.repository.interface.js';
+import type { OutboxRepository } from '@/modules/imports/domain/repository/outbox.repository.interface.js';
+import type { UploadRepository } from '@/modules/imports/domain/repository/upload.repository.interface.js';
+import {
+  IMPORT_REPOSITORY,
+  OUTBOX_REPOSITORY,
+  UPLOAD_REPOSITORY,
+} from '@/modules/imports/imports.tokens.js';
+import { StartImportCommand } from './start-import.command.js';
+
+@CommandHandler(StartImportCommand)
+export class StartImportHandler implements ICommandHandler<StartImportCommand> {
+  constructor(
+    private readonly transactions: Transactions,
+    private readonly queryBus: QueryBus,
+    @Inject(UPLOAD_REPOSITORY) private readonly uploads: UploadRepository,
+    @Inject(IMPORT_REPOSITORY) private readonly imports: ImportRepository,
+    @Inject(OUTBOX_REPOSITORY) private readonly outbox: OutboxRepository,
+    @Inject(FILE_STORAGE) private readonly storage: FileStorage,
+  ) {}
+
+  async execute(command: StartImportCommand): Promise<{ id: string }> {
+    const index = await this.queryBus.execute(
+      new GetIndexQuery(command.workspaceId, command.indexId),
+    );
+    if (!index) throw new IndexNotFoundError();
+    if (index.status !== 'ready') throw new IndexNotReadyError();
+
+    return this.transactions.run(async () => {
+      const upload = await this.uploads.findById(command.workspaceId, command.uploadId, {
+        lock: true,
+      });
+      if (!upload || upload.indexId !== index.id) throw new UploadNotFoundError();
+      const stored = await this.storage.stat(upload.storageKey);
+      if (!stored || stored.sizeBytes !== upload.sizeBytes) throw new UploadIncompleteError();
+
+      const now = new Date();
+      upload.use(now);
+      const item = Import.fromUpload(upload, command.memberId, now);
+      await this.uploads.save(upload);
+      await this.imports.insert(item);
+      await this.outbox.add(OutboxMessage.importQueued(index.id, item.id));
+      return { id: item.id };
+    });
+  }
+}

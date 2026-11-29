@@ -1,0 +1,74 @@
+import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
+import type { RejectionGroup } from '@/modules/imports/domain/entity/import.entity.js';
+import type { UploadEntity } from './upload.entity.js';
+
+@Entity({ schema: 'imports', name: 'imports' })
+@Index(['indexId', 'createdAt'])
+@Index(['workspaceId', 'createdAt'])
+export class ImportEntity {
+  @PrimaryColumn('uuid')
+  id!: string;
+
+  @Column({ type: 'uuid' })
+  workspaceId!: string;
+
+  @Column({ type: 'uuid' })
+  indexId!: string;
+
+  @Column({ type: 'text' })
+  source!: string;
+
+  @Column({ type: 'text' })
+  status!: string;
+
+  @Column({ type: 'uuid', nullable: true })
+  uploadId!: string | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  apiKeyId!: string | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  createdByMemberId!: string | null;
+
+  @Column({ type: 'integer', default: 0 })
+  receivedCount!: number;
+
+  @Column({ type: 'integer', default: 0 })
+  createdCount!: number;
+
+  @Column({ type: 'integer', default: 0 })
+  updatedCount!: number;
+
+  @Column({ type: 'integer', default: 0 })
+  rejectedCount!: number;
+
+  @Column({
+    type: 'bigint',
+    default: 0,
+    transformer: { to: (value: number) => value, from: Number },
+  })
+  bytesRead!: number;
+
+  @Column({ type: 'jsonb', default: () => "'{}'" })
+  conversions!: Record<string, number>;
+
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  rejections!: RejectionGroup[];
+
+  @Column({ type: 'text', nullable: true })
+  failureReason!: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  rejectedFileKey!: string | null;
+
+  @Column({ type: 'timestamptz' })
+  createdAt!: Date;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  startedAt!: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  finishedAt!: Date | null;
+
+  upload?: UploadEntity;
+}
