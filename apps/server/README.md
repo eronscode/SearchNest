@@ -161,6 +161,6 @@ instead.
 ## Configuration
 
 Environment variables are validated at startup in `platform/config/config.ts`; see
-`.env.example` in the repository root. Behind a load balancer, set `TRUST_PROXY` to the number
+`apps/server/.env.example`. Behind a load balancer, set `TRUST_PROXY` to the number
 of proxies in front of the API, so rate limits and sessions see the client's IP instead of the
 proxy's.

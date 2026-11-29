@@ -33,54 +33,88 @@ page, the filters and the analytics. Searchnest is the finished product around t
 
 ## Getting started
 
-### Run with Docker
-
-Only Docker is needed. This builds and starts the API, the worker, the dashboard and the
-services they use:
-
-```bash
-docker compose --profile app up --build
-```
-
-The API runs on http://localhost:3000 and the dashboard on http://localhost:8080. Set
-`API_PORT` or `DASHBOARD_PORT` to use other ports.
-
-### Run for development
-
-Prerequisites: Node.js 24, pnpm 12 and Docker. The apps run on your machine with hot reload;
-only the services run in Docker.
+Prerequisites: Node.js 24, pnpm 12 and Docker. Create the env files once:
 
 ```bash
 pnpm install
-cp .env.example apps/server/.env
-pnpm services:up
-pnpm db:migrate
-pnpm dev
+pnpm env:init
 ```
 
-`pnpm services:up` starts PostgreSQL, Redis and OpenSearch in Docker. If ports 5432, 6379 or
-9200 are already in use, set `POSTGRES_PORT`, `REDIS_PORT` or `OPENSEARCH_PORT`, and update
-the URLs in `apps/server/.env`. Start the worker with `pnpm --filter @searchnest/server dev:worker`.
+`pnpm env:init` copies `apps/server/.env.example` and `apps/dashboard/.env.example` to `.env`
+files (keeping any that exist) and generates a `JWT_SECRET`. Those two files hold every setting,
+including the ports Docker uses. If ports 5432, 6379 or 9200 are taken on your machine, change
+`POSTGRES_PORT`, `REDIS_PORT` or `OPENSEARCH_PORT` in `apps/server/.env` and the URLs below them.
+
+### Run for development
+
+The apps run on your machine with hot reload; only the services run in Docker. Start the
+services and run the migrations:
+
+```bash
+pnpm services:up
+pnpm db:migrate
+```
+
+Then start each app in its own terminal:
+
+```bash
+pnpm dev:api
+```
+
+```bash
+pnpm dev:dashboard
+```
+
+The API runs on http://localhost:3000 and the dashboard on http://localhost:5173 (`API_PORT`
+and `DASHBOARD_PORT`). Its sign-up, sign-in, email verification and onboarding screens work
+today. After sign-in, `/` opens the Workspace's Indexes page at `/workspaces/<id>/indexes`; that
+page is a placeholder until Indexes are built. Account (change your name), Settings (rename the
+Workspace, for Owners and Admins; see its Members) and Forgot password work; inviting Members and changing email or
+password from Account come later. `/` opens the last Workspace used in this browser. `pnpm dev:worker` starts the worker, which sends
+the emails (see Emails). `pnpm dev` starts everything in one terminal instead.
+
+### Run everything in Docker
+
+```bash
+pnpm docker:up
+```
+
+This builds and starts the API, the worker, the migrations and the dashboard with the services,
+on the same ports as above. `pnpm docker:down` stops it. The Docker setup is for local use
+only; `docker/compose.local.yml` is not a deployment file. `docker/` holds the local container
+setup (the compose file and service config); each app's `Dockerfile` stays in the app.
+
+Both Docker commands go through `scripts/compose.sh`, which writes a root `.env` from the two
+app files (Docker Compose only reads settings from the root) and runs `docker compose -f
+docker/compose.local.yml --project-directory .`. Don't edit the root `.env`; it is rewritten every time.
 
 Behind a load balancer, set `TRUST_PROXY` to the number of proxies in front of the API so rate
 limits use the client's IP.
 
 ### Emails
 
-Emails go through an Amazon SQS queue and are sent by the worker. Create a standard queue and
-its dead-letter queue once (AWS CLI):
+Emails go through an SQS queue and are sent by the worker. Locally, `pnpm services:up` also starts
+[ElasticMQ](https://github.com/softwaremill/elasticmq), an SQS-compatible queue, with the email
+queue and its dead-letter queue already created (`docker/elasticmq.conf`); `apps/server/.env.example`
+points at it, so no AWS account is needed. Run the worker in its own terminal:
 
 ```bash
-aws sqs create-queue --queue-name searchnest-emails-dlq
-aws sqs create-queue --queue-name searchnest-emails --attributes '{"RedrivePolicy":"{\"deadLetterTargetArn\":\"<dlq-arn>\",\"maxReceiveCount\":\"5\"}"}'
+pnpm dev:worker
 ```
 
-Put the queue URL in `SQS_EMAILS_QUEUE_URL`, and AWS credentials in `AWS_ACCESS_KEY_ID` and
-`AWS_SECRET_ACCESS_KEY`. `EMAIL_PROVIDER` picks how the worker sends them:
+Locally, `EMAIL_PROVIDER=smtp` sends every email to [Mailpit](https://mailpit.axllent.org), which
+also runs with `pnpm services:up`. Nothing is delivered: open http://localhost:8025 to see each
+email as a Member would, with working links. `EMAIL_PROVIDER=log` prints emails in the worker
+terminal instead.
+
+In production, `SQS_EMAILS_QUEUE_URL` is a real Amazon SQS standard queue with a dead-letter
+queue (5 receives), `AWS_ENDPOINT_URL_SQS` is left out, and the credentials come from the
+environment. `EMAIL_PROVIDER` picks how the worker sends:
 
 | `EMAIL_PROVIDER` | Sends with                                                        |
 | ---------------- | ----------------------------------------------------------------- |
 | `log`            | nothing: the worker prints each email and its links (development) |
+| `smtp`           | any SMTP server in `SMTP_URL` (Mailpit locally)                   |
 | `ses`            | Amazon SES (needs a verified sending domain)                      |
 | `resend`         | Resend (needs `RESEND_API_KEY`)                                   |
 
@@ -93,6 +127,8 @@ All endpoints are under `/v1`. Requests and responses are typed in `packages/con
 | `POST /v1/auth/sign-up`             | Create an account and send a verification email     |
 | `POST /v1/auth/verify-email`        | Verify the email with the token from the link       |
 | `POST /v1/auth/verification-email`  | Send a new verification link                        |
+| `POST /v1/auth/password-reset`      | Send a password reset link (if the account exists)  |
+| `POST /v1/auth/reset-password`      | Set a new password with the token from that link    |
 | `POST /v1/auth/log-in`              | Get an access token; sets the refresh token cookie  |
 | `POST /v1/auth/refresh`             | Get a new access token; rotates the refresh token   |
 | `POST /v1/auth/log-out`             | End the session                                     |
@@ -101,6 +137,13 @@ All endpoints are under `/v1`. Requests and responses are typed in `packages/con
 | `POST /v1/workspaces`               | Create the Member's Workspace                       |
 | `GET /v1/workspaces/:workspaceId`   | The Workspace, with your role and permissions in it |
 | `PATCH /v1/workspaces/:workspaceId` | Rename the Workspace (needs `workspace:update`)     |
+
+Signing in with the right password but an unverified email answers 403 `email_not_verified`
+and sends a new verification link. Resetting a password signs out every session and sends a
+"your password was changed" email; reset links work for 1 hour.
+
+Passwords need 10 to 128 characters. There are no rules about mixing letters, numbers and
+symbols.
 
 Other endpoints need an `Authorization: Bearer <access token>` header. Workspace endpoints also
 check the Member's role in that Workspace. Roles and permissions are defined in
@@ -111,6 +154,7 @@ minutes; the refresh token is an httpOnly cookie that lasts 30 days.
 
 | Command              | Description                              |
 | -------------------- | ---------------------------------------- |
+| `pnpm env:init`      | Create the app `.env` files              |
 | `pnpm dev`           | Start all apps in watch mode             |
 | `pnpm build`         | Build all apps and packages              |
 | `pnpm test`          | Run all tests (needs `pnpm services:up`) |
@@ -118,6 +162,7 @@ minutes; the refresh token is an httpOnly cookie that lasts 30 days.
 | `pnpm typecheck`     | Type-check all packages                  |
 | `pnpm check:modules` | Check the server's module rules          |
 | `pnpm format`        | Format all files                         |
+| `pnpm services:down` | Stop the Docker services                 |
 
 ### Database migrations
 
