@@ -72,7 +72,7 @@ page is a placeholder until the dashboard's Indexes screens are built (the API f
 API). Account (change your name), Settings (rename the
 Workspace, for Owners and Admins; see its Members) and Forgot password work; inviting Members and changing email or
 password from Account come later. `/` opens the last Workspace used in this browser. `pnpm dev:worker` starts the worker, which sends
-the emails (see Emails). `pnpm dev` starts everything in one terminal instead.
+the emails and processes imports (see Emails and Imports). `pnpm dev` starts everything in one terminal instead.
 
 ### Run everything in Docker
 
@@ -119,6 +119,28 @@ environment. `EMAIL_PROVIDER` picks how the worker sends:
 | `ses`            | Amazon SES (needs a verified sending domain)                      |
 | `resend`         | Resend (needs `RESEND_API_KEY`)                                   |
 
+### Imports
+
+Every write to an Index goes through one SQS FIFO queue (`SQS_WRITES_QUEUE_URL`), one message
+group per Index, so imports into the same Index run in order. A file import works like this:
+
+1. The dashboard asks for an upload URL and the browser uploads the CSV or JSON file straight to
+   S3 (up to `MAX_UPLOAD_BYTES`, 200 MB by default).
+2. Starting the import saves the Import and an outbox message in one transaction. The worker
+   sends unsent outbox messages to the writes queue every second.
+3. The worker reads the file in batches of 1,000 records, converts values to the Field types,
+   writes the records to OpenSearch and records the progress. Rows it can't convert become
+   Rejected records: the first 1,000 are kept for the dashboard, and all of them go into a
+   rejected-rows file in S3 (the original columns plus `_row` and `_reason`). Once S3 has deleted
+   that file, its download answers 410.
+
+The worker hides each message for 5 minutes and extends that every minute while the import
+runs; if it can't, it stops, so two workers never run the same import. An import that fails for
+any reason other than its file (OpenSearch or S3 unavailable, a deploy) starts again from the
+first row, up to 5 tries, and is marked failed after the last one. Records written by an earlier
+try count as updated, not new. The writes queue must allow 5 receives before its dead-letter
+queue. On shutdown the worker stops the running import and makes its message visible again.
+
 ### File storage
 
 Files go to S3 (`S3_UPLOADS_BUCKET`). Locally, `pnpm services:up` runs
@@ -150,13 +172,19 @@ All endpoints are under `/v1`. Requests and responses are typed in `packages/con
 | `GET /v1/workspaces/:workspaceId`   | The Workspace, with your role and permissions in it |
 | `PATCH /v1/workspaces/:workspaceId` | Rename the Workspace (needs `workspace:update`)     |
 
-Index endpoints, all under `/v1/workspaces/:workspaceId`:
+Index and import endpoints, all under `/v1/workspaces/:workspaceId`:
 
-| Endpoint                                           | Description                                             |
-| -------------------------------------------------- | ------------------------------------------------------- |
-| `POST /indexes`, `GET /indexes`                    | Create an Index (setting up), list them                 |
-| `GET /indexes/:indexId`, `PATCH /indexes/:indexId` | The Index with its Fields and record count; rename      |
-| `PUT /indexes/:indexId/fields`                     | Confirm the Fields and the ID field; the Index is ready |
+| Endpoint                                                   | Description                                             |
+| ---------------------------------------------------------- | ------------------------------------------------------- |
+| `POST /indexes`, `GET /indexes`                            | Create an Index (setting up), list them                 |
+| `GET /indexes/:indexId`, `PATCH /indexes/:indexId`         | The Index with its Fields and record count; rename      |
+| `PUT /indexes/:indexId/fields`                             | Confirm the Fields and the ID field; the Index is ready |
+| `POST /indexes/:indexId/uploads`                           | Get a URL to upload a CSV or JSON file to               |
+| `POST /indexes/:indexId/imports`                           | Import an uploaded file (202, queued)                   |
+| `GET /indexes/:indexId/imports`, `GET …/imports/:importId` | Imports of the Index; one Import with its progress      |
+| `GET …/imports/:importId/rejected-records?page=`           | The first 1,000 Rejected records, 50 per page           |
+| `GET …/imports/:importId/rejected-file`                    | A download link for every rejected row                  |
+| `GET /imports/latest`                                      | The latest Import of every Index                        |
 
 Signing in with the right password but an unverified email answers 403 `email_not_verified`
 and sends a new verification link. Resetting a password signs out every session and sends a
