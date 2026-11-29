@@ -7,7 +7,7 @@ import type { MemberRepository } from '../../../domain/repository/member.reposit
 import { EmailAddress } from '../../../domain/value-object/email-address.value-object.js';
 import { AccountEmails } from '../../../infrastructure/email/account-emails.js';
 import { PasswordHasher } from '../../../infrastructure/security/password-hasher.js';
-import { VerificationTokenIssuer } from '../../../infrastructure/security/verification-token-issuer.js';
+import { MemberTokenIssuer } from '../../../infrastructure/security/member-token-issuer.js';
 import { SignUpCommand } from './sign-up.command.js';
 import { MEMBER_REPOSITORY } from '../../../accounts.tokens.js';
 
@@ -19,7 +19,7 @@ export class SignUpHandler implements ICommandHandler<SignUpCommand> {
     private readonly transactions: Transactions,
     @Inject(MEMBER_REPOSITORY) private readonly members: MemberRepository,
     private readonly passwords: PasswordHasher,
-    private readonly verificationTokens: VerificationTokenIssuer,
+    private readonly memberTokens: MemberTokenIssuer,
     private readonly emails: AccountEmails,
   ) {}
 
@@ -33,7 +33,7 @@ export class SignUpHandler implements ICommandHandler<SignUpCommand> {
       const member = Member.register({ email, passwordHash });
       const token = await this.transactions.run(async () => {
         await this.members.insert(member);
-        return this.verificationTokens.issue(member.id);
+        return this.memberTokens.issue(member.id, 'email_verification');
       });
       await this.send(() => this.emails.sendVerification(email.value, token));
     } catch (error) {
@@ -45,7 +45,9 @@ export class SignUpHandler implements ICommandHandler<SignUpCommand> {
     if (member.isEmailVerified) {
       return this.send(() => this.emails.sendAccountExists(member.email.value));
     }
-    const token = await this.transactions.run(() => this.verificationTokens.issue(member.id));
+    const token = await this.transactions.run(() =>
+      this.memberTokens.issue(member.id, 'email_verification'),
+    );
     await this.send(() => this.emails.sendVerification(member.email.value, token));
   }
 

@@ -4,7 +4,7 @@ import { Transactions } from '@/platform/database/transactions.js';
 import type { MemberRepository } from '../../../domain/repository/member.repository.interface.js';
 import { EmailAddress } from '../../../domain/value-object/email-address.value-object.js';
 import { AccountEmails } from '../../../infrastructure/email/account-emails.js';
-import { VerificationTokenIssuer } from '../../../infrastructure/security/verification-token-issuer.js';
+import { MemberTokenIssuer } from '../../../infrastructure/security/member-token-issuer.js';
 import { SendVerificationEmailCommand } from './send-verification-email.command.js';
 import { MEMBER_REPOSITORY } from '../../../accounts.tokens.js';
 
@@ -15,7 +15,7 @@ export class SendVerificationEmailHandler implements ICommandHandler<SendVerific
   constructor(
     private readonly transactions: Transactions,
     @Inject(MEMBER_REPOSITORY) private readonly members: MemberRepository,
-    private readonly verificationTokens: VerificationTokenIssuer,
+    private readonly memberTokens: MemberTokenIssuer,
     private readonly emails: AccountEmails,
   ) {}
 
@@ -23,7 +23,9 @@ export class SendVerificationEmailHandler implements ICommandHandler<SendVerific
     const member = await this.members.findByEmail(EmailAddress.from(command.email));
     if (!member || member.isEmailVerified) return;
 
-    const token = await this.transactions.run(() => this.verificationTokens.issue(member.id));
+    const token = await this.transactions.run(() =>
+      this.memberTokens.issue(member.id, 'email_verification'),
+    );
     try {
       await this.emails.sendVerification(member.email.value, token);
     } catch (error) {

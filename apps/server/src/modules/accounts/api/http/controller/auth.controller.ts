@@ -4,6 +4,8 @@ import { hours, minutes, Throttle } from '@nestjs/throttler';
 import {
   type AccessTokenResponse,
   LogInRequest,
+  PasswordResetRequest,
+  ResetPasswordRequest,
   SignUpRequest,
   VerificationEmailRequest,
   VerifyEmailRequest,
@@ -15,6 +17,8 @@ import { Public } from '@/platform/http/auth/public.decorator.js';
 import { ZodValidationPipe } from '@/platform/http/validation/zod-validation.pipe.js';
 import { LogInCommand } from '../../../application/command/log-in/log-in.command.js';
 import { LogOutCommand } from '../../../application/command/log-out/log-out.command.js';
+import { RequestPasswordResetCommand } from '../../../application/command/request-password-reset/request-password-reset.command.js';
+import { ResetPasswordCommand } from '../../../application/command/reset-password/reset-password.command.js';
 import { RefreshSessionCommand } from '../../../application/command/refresh-session/refresh-session.command.js';
 import { SendVerificationEmailCommand } from '../../../application/command/send-verification-email/send-verification-email.command.js';
 import { SignUpCommand } from '../../../application/command/sign-up/sign-up.command.js';
@@ -56,6 +60,24 @@ export class AuthController {
     @Body(new ZodValidationPipe(VerificationEmailRequest)) body: VerificationEmailRequest,
   ): Promise<void> {
     await this.commandBus.execute(new SendVerificationEmailCommand(body.email));
+  }
+
+  @Post('password-reset')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @Throttle({ ip: { limit: 20, ttl: hours(1) }, email: { limit: 3, ttl: hours(1) } })
+  async requestPasswordReset(
+    @Body(new ZodValidationPipe(PasswordResetRequest)) body: PasswordResetRequest,
+  ): Promise<void> {
+    await this.commandBus.execute(new RequestPasswordResetCommand(body.email));
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Throttle({ ip: { limit: 20, ttl: hours(1) } })
+  async resetPassword(
+    @Body(new ZodValidationPipe(ResetPasswordRequest)) body: ResetPasswordRequest,
+  ): Promise<void> {
+    await this.commandBus.execute(new ResetPasswordCommand(body.token, body.password));
   }
 
   @Post('log-in')

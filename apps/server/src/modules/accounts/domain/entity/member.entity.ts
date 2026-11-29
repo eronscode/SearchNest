@@ -59,6 +59,10 @@ export class Member {
     this.props.emailVerifiedAt ??= now;
   }
 
+  changePassword(passwordHash: string): void {
+    this.props.passwordHash = passwordHash;
+  }
+
   changeName(firstName: string, lastName: string): void {
     this.props.firstName = firstName;
     this.props.lastName = lastName;

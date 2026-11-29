@@ -1,7 +1,8 @@
-export type MemberTokenPurpose = 'email_verification';
+export type MemberTokenPurpose = 'email_verification' | 'password_reset';
 
 const LIFETIME_MS: Record<MemberTokenPurpose, number> = {
   email_verification: 24 * 60 * 60 * 1000,
+  password_reset: 60 * 60 * 1000,
 };
 
 export class MemberTokenPolicy {

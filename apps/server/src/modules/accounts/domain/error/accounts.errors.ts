@@ -14,7 +14,7 @@ export class EmailNotVerifiedError extends AppError {
   readonly code = 'email_not_verified';
 
   constructor() {
-    super('Verify your email before logging in');
+    super('Verify your email before logging in. We sent you a new link.');
   }
 }
 
