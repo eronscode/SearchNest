@@ -40,9 +40,11 @@ module.exports = {
       name: 'domain-is-pure',
       severity: 'error',
       comment:
-        'domain/ has no framework, database or other layer imports: only its own domain/ and src/shared/.',
+        'domain/ has no framework, database or other layer imports: only its own domain/, src/shared/ and the pure @searchnest/fields package.',
       from: { path: '^src/modules/([^/]+)/domain/' },
-      to: { pathNot: ['^src/modules/$1/domain/', '^src/shared/'] },
+      to: {
+        pathNot: ['^src/modules/$1/domain/', '^src/shared/', '^\\.\\./\\.\\./packages/fields/'],
+      },
     },
     {
       name: 'application-not-api',
