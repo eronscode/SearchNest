@@ -118,6 +118,17 @@ environment. `EMAIL_PROVIDER` picks how the worker sends:
 | `ses`            | Amazon SES (needs a verified sending domain)                      |
 | `resend`         | Resend (needs `RESEND_API_KEY`)                                   |
 
+### File storage
+
+Files go to S3 (`S3_UPLOADS_BUCKET`). Locally, `pnpm services:up` runs
+[RustFS](https://github.com/rustfs/rustfs), an S3-compatible store (API on port `S3_PORT`,
+console on `S3_CONSOLE_PORT`), and a one-off `s3-setup` container that creates the bucket with
+CORS for the dashboard and three lifecycle rules: files under `uploads/` are deleted after
+`UPLOAD_RETENTION_DAYS` (7), files under `rejected/` after `REJECTED_FILE_RETENTION_DAYS` (30),
+and unfinished multipart uploads after a day. ElasticMQ also creates the writes queue
+(`SQS_WRITES_QUEUE_URL`, FIFO) and its dead-letter queue. In production, set the same lifecycle
+rules on the S3 bucket; the app never deletes files itself.
+
 ## API
 
 All endpoints are under `/v1`. Requests and responses are typed in `packages/contracts`.
