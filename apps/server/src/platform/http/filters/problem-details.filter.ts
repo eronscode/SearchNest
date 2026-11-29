@@ -21,6 +21,7 @@ const KINDS: Record<AppErrorKind, { status: HttpStatus; title: string }> = {
   forbidden: { status: HttpStatus.FORBIDDEN, title: 'You are not allowed to do this' },
   not_found: { status: HttpStatus.NOT_FOUND, title: 'Not found' },
   conflict: { status: HttpStatus.CONFLICT, title: 'This conflicts with the current state' },
+  gone: { status: HttpStatus.GONE, title: 'This is no longer available' },
 };
 
 const HTTP_PROBLEMS: Record<number, { code: string; title: string; detail: string }> = {
