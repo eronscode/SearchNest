@@ -190,6 +190,7 @@ apps/
 packages/
   contracts/    types shared by server, dashboard and embed
   authorization/  permissions and built-in roles, shared by server and dashboard
+  fields/       Field types, field detection and value conversion, shared by server and dashboard
   config/       shared ESLint, TypeScript and Prettier config
 ```
 
