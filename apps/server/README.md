@@ -67,6 +67,18 @@ entities. Other technical classes (`PasswordHasher`, `TokenSecrets`, `AccountEma
 injected directly. SQS, S3 and email providers sit behind interfaces in `platform/` so tests
 can use the fakes in `test/fakes/`.
 
+### Import paths
+
+`./` is only for a file in the same folder. Anything else is imported with `@/` (`src/`) or
+`@test/` (`test/`), also inside a module, so a path says where the file lives and moving a file
+doesn't break the imports inside it. ESLint rejects `../`. Module boundaries and layer rules are
+checked by dependency-cruiser on the resolved paths, not by the import style.
+
+```ts
+import type { ImportRepository } from '@/modules/imports/domain/repository/import.repository.interface.js';
+import { StartImportCommand } from './start-import.command.js';
+```
+
 ## Adding a feature
 
 Take "rename a Workspace" (`PATCH /v1/workspaces/:workspaceId`) as the example.

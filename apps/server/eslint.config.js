@@ -8,4 +8,20 @@ export default [
       parserOptions: { emitDecoratorMetadata: true, experimentalDecorators: true },
     },
   },
+  {
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['../*'],
+              message:
+                'Import from another folder with @/ (or @test/ in test/); ./ is only for the same folder.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ];
