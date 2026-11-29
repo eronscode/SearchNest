@@ -13,7 +13,7 @@
     "dev:api": "turbo run dev --filter=@searchnest/server",
     "dev:worker": "pnpm --filter @searchnest/server dev:worker",
     "dev:dashboard": "turbo run dev --filter=@searchnest/dashboard",
-    "services:up": "bash scripts/compose.sh up -d --wait postgres redis opensearch elasticmq mailpit",
+    "services:up": "bash scripts/compose.sh up -d --wait postgres redis opensearch elasticmq s3 s3-setup mailpit",
     "services:down": "bash scripts/compose.sh down",
     "docker:up": "bash scripts/compose.sh --profile app up --build",
     "docker:down": "bash scripts/compose.sh --profile app down",

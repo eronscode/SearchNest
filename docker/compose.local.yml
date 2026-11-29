@@ -10,6 +10,9 @@ x-server: &server
     OPENSEARCH_URL: http://opensearch:9200
     AWS_ENDPOINT_URL_SQS: http://elasticmq:9324
     SQS_EMAILS_QUEUE_URL: http://elasticmq:9324/000000000000/searchnest-emails
+    SQS_WRITES_QUEUE_URL: http://elasticmq:9324/000000000000/searchnest-writes.fifo
+    AWS_ENDPOINT_URL_S3: http://s3:9000
+    S3_PUBLIC_ENDPOINT: http://localhost:${S3_PORT}
     SMTP_URL: smtp://mailpit:1025
 
 services:
@@ -63,6 +66,37 @@ services:
     volumes:
       - ./docker/elasticmq.conf:/opt/elasticmq.conf:ro
 
+  s3:
+    image: rustfs/rustfs:1.0.6
+    environment:
+      RUSTFS_ACCESS_KEY: ${AWS_ACCESS_KEY_ID:?Run pnpm env:init}
+      RUSTFS_SECRET_KEY: ${AWS_SECRET_ACCESS_KEY:?Run pnpm env:init}
+      RUSTFS_REGION: ${AWS_REGION:?Run pnpm env:init}
+      RUSTFS_CONSOLE_ENABLE: 'true'
+    ports:
+      - '${S3_PORT:?Run pnpm env:init}:9000'
+      - '${S3_CONSOLE_PORT:?Run pnpm env:init}:9001'
+    volumes:
+      - s3-data:/data
+
+  s3-setup:
+    image: amazon/aws-cli:2.42.4
+    depends_on:
+      s3:
+        condition: service_started
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION}
+      AWS_ENDPOINT_URL: http://s3:9000
+      BUCKET: ${S3_UPLOADS_BUCKET:?Run pnpm env:init}
+      DASHBOARD_URL: ${DASHBOARD_URL:?Run pnpm env:init}
+      UPLOAD_RETENTION_DAYS: ${UPLOAD_RETENTION_DAYS:?Run pnpm env:init}
+      REJECTED_FILE_RETENTION_DAYS: ${REJECTED_FILE_RETENTION_DAYS:?Run pnpm env:init}
+    entrypoint: ['sh', '/s3-setup.sh']
+    volumes:
+      - ./docker/s3-setup.sh:/s3-setup.sh:ro
+
   mailpit:
     image: axllent/mailpit:v1.34.0
     ports:
@@ -85,6 +119,8 @@ services:
     ports:
       - '${API_PORT:?Run pnpm env:init}:${API_PORT}'
     depends_on:
+      s3-setup:
+        condition: service_completed_successfully
       migrate:
         condition: service_completed_successfully
       elasticmq:
@@ -100,6 +136,8 @@ services:
     command: ['node', 'dist/main.worker.js']
     restart: unless-stopped
     depends_on:
+      s3-setup:
+        condition: service_completed_successfully
       migrate:
         condition: service_completed_successfully
       elasticmq:
@@ -126,3 +164,4 @@ services:
 volumes:
   postgres-data:
   opensearch-data:
+  s3-data:

@@ -1,4 +1,4 @@
-import type { OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
+import type { BeforeApplicationShutdown, OnApplicationBootstrap } from '@nestjs/common';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Queue } from '@/platform/queues/queue.js';
 import type { Config } from '@/platform/config/config.js';
@@ -10,9 +10,9 @@ import type { EmailProvider } from './providers/email-provider.js';
 export const EMAIL_PROVIDER = Symbol('EMAIL_PROVIDER');
 
 @Injectable()
-export class EmailWorker implements OnApplicationBootstrap, OnApplicationShutdown {
+export class EmailWorker implements OnApplicationBootstrap, BeforeApplicationShutdown {
   private readonly logger = new Logger(EmailWorker.name);
-  private running = false;
+  private readonly stopping = new AbortController();
   private loop: Promise<void> | undefined;
 
   constructor(
@@ -26,17 +26,20 @@ export class EmailWorker implements OnApplicationBootstrap, OnApplicationShutdow
       this.logger.warn('SQS_EMAILS_QUEUE_URL is not set; emails will not be sent');
       return;
     }
-    this.running = true;
     this.loop = this.poll();
   }
 
-  async onApplicationShutdown(): Promise<void> {
-    this.running = false;
+  async beforeApplicationShutdown(): Promise<void> {
+    this.stopping.abort();
     await this.loop;
   }
 
   async processOnce(waitSeconds: number): Promise<number> {
-    const messages = await this.queue.receive({ maxMessages: 10, waitSeconds });
+    const messages = await this.queue.receive({
+      maxMessages: 10,
+      waitSeconds,
+      signal: this.stopping.signal,
+    });
     for (const { body, receipt } of messages) {
       try {
         await this.provider.send(JSON.parse(body) as EmailMessage);
@@ -49,10 +52,11 @@ export class EmailWorker implements OnApplicationBootstrap, OnApplicationShutdow
   }
 
   private async poll(): Promise<void> {
-    while (this.running) {
+    while (!this.stopping.signal.aborted) {
       try {
         await this.processOnce(20);
       } catch (error) {
+        if (this.stopping.signal.aborted) return;
         this.logger.error(`Reading the emails queue failed: ${String(error)}`);
         await new Promise((resolve) => setTimeout(resolve, 5_000));
       }

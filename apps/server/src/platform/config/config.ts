@@ -5,6 +5,10 @@ const ConfigSchema = z.object({
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
   OPENSEARCH_URL: z.url(),
+  OPENSEARCH_INDEX_PREFIX: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9_-]*$/)
+    .default('searchnest'),
   API_PORT: z.coerce.number().int().positive().default(3000),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   DASHBOARD_URL: z.url().default('http://localhost:5173'),
@@ -13,6 +17,16 @@ const ConfigSchema = z.object({
   SQS_WRITES_QUEUE_URL: z.string().optional(),
   SQS_EMAILS_QUEUE_URL: z.string().optional(),
   S3_UPLOADS_BUCKET: z.string().optional(),
+  S3_PUBLIC_ENDPOINT: z.preprocess((value) => value || undefined, z.url().optional()),
+  S3_FORCE_PATH_STYLE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  MAX_UPLOAD_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(200 * 1024 * 1024),
   EMAIL_PROVIDER: z.enum(['ses', 'resend', 'smtp', 'log']).default('log'),
   RESEND_API_KEY: z.string().optional(),
   SMTP_URL: z.string().optional(),
@@ -24,6 +38,8 @@ export type Config = {
   databaseUrl: string;
   redisUrl: string;
   opensearchUrl: string;
+  opensearchIndexPrefix: string;
+  maxUploadBytes: number;
   apiPort: number;
   trustedProxies: number;
   dashboardUrl: string;
@@ -33,6 +49,8 @@ export type Config = {
     writesQueueUrl?: string;
     emailsQueueUrl?: string;
     uploadsBucket?: string;
+    s3PublicEndpoint?: string;
+    s3ForcePathStyle: boolean;
   };
   email: {
     provider: 'ses' | 'resend' | 'smtp' | 'log';
@@ -49,15 +67,19 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databaseUrl: parsed.DATABASE_URL,
     redisUrl: parsed.REDIS_URL,
     opensearchUrl: parsed.OPENSEARCH_URL,
+    opensearchIndexPrefix: parsed.OPENSEARCH_INDEX_PREFIX,
+    maxUploadBytes: parsed.MAX_UPLOAD_BYTES,
     apiPort: parsed.API_PORT,
     trustedProxies: parsed.TRUST_PROXY,
     dashboardUrl: parsed.DASHBOARD_URL,
     jwtSecret: parsed.JWT_SECRET,
     aws: {
       region: parsed.AWS_REGION,
-      writesQueueUrl: parsed.SQS_WRITES_QUEUE_URL,
+      writesQueueUrl: parsed.SQS_WRITES_QUEUE_URL || undefined,
       emailsQueueUrl: parsed.SQS_EMAILS_QUEUE_URL,
-      uploadsBucket: parsed.S3_UPLOADS_BUCKET,
+      uploadsBucket: parsed.S3_UPLOADS_BUCKET || undefined,
+      s3PublicEndpoint: parsed.S3_PUBLIC_ENDPOINT,
+      s3ForcePathStyle: parsed.S3_FORCE_PATH_STYLE,
     },
     email: {
       provider: parsed.EMAIL_PROVIDER,
