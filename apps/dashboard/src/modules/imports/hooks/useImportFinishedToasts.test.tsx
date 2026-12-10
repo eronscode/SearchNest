@@ -1,0 +1,38 @@
+import { renderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router';
+import { toast } from 'sonner';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildImport } from '@/test/builders';
+import type { Import } from '../types';
+import { useImportFinishedToasts } from './useImportFinishedToasts';
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn() } }));
+
+const wrapper = ({ children }: { children: ReactNode }) => <MemoryRouter>{children}</MemoryRouter>;
+
+const finish = (finished: Import) => {
+  const view = renderHook(({ imports }) => useImportFinishedToasts('ws_1', imports), {
+    wrapper,
+    initialProps: { imports: [buildImport({ status: 'processing' })] },
+  });
+  view.rerender({ imports: [finished] });
+};
+
+describe('useImportFinishedToasts', () => {
+  beforeEach(() => vi.mocked(toast.success).mockClear());
+
+  it('offers the rejected records when rows were rejected', () => {
+    finish(buildImport({ status: 'succeeded', createdCount: 197, rejectedCount: 3 }));
+
+    const [title, options] = vi.mocked(toast.success).mock.calls[0]!;
+    expect(title).toBe('cars.csv imported');
+    expect(options?.action).toMatchObject({ label: 'View rejected records' });
+  });
+
+  it('has no button when nothing was rejected', () => {
+    finish(buildImport({ status: 'succeeded', createdCount: 197, rejectedCount: 0 }));
+
+    expect(vi.mocked(toast.success).mock.calls[0]![1]?.action).toBeUndefined();
+  });
+});
