@@ -6,7 +6,8 @@
     "session-description": "Please try again in a moment."
   },
   "actions": {
-    "try-again": "Try again"
+    "try-again": "Try again",
+    "cancel": "Cancel"
   },
   "loading": "Loading",
   "theme": {
@@ -20,7 +21,8 @@
     "open": "Open menu",
     "workspace": "Workspace",
     "indexes": "Indexes",
-    "settings": "Settings"
+    "settings": "Settings",
+    "breadcrumb": "Breadcrumb"
   },
   "profile-menu": {
     "account": "Account",

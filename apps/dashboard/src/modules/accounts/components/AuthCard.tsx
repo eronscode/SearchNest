@@ -22,7 +22,7 @@ const AuthCardIcon = ({ children, variant = 'accent' }: AuthCardIconProps) => (
     aria-hidden
     className={cn(
       'mb-4 grid size-10 place-items-center rounded-panel text-[22px]',
-      variant === 'accent' ? 'bg-accent-soft text-accent' : 'bg-warn-soft text-warn',
+      variant === 'accent' ? 'bg-accent-soft text-accent-text' : 'bg-warn-soft text-warn',
     )}
   >
     {children}
