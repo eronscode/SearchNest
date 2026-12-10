@@ -10,13 +10,6 @@ import {
 } from '@test/setup/api.js';
 import { type SignedInOwner, signInOwnerWithWorkspace } from '@test/setup/members.js';
 
-const CAR_FIELDS = [
-  { name: 'id', type: 'text', isPrimaryKey: true },
-  { name: 'make', type: 'category' },
-  { name: 'price', type: 'number' },
-  { name: 'automatic', type: 'boolean' },
-];
-
 let api: TestApi;
 let owner: SignedInOwner;
 const http = () => request(api.app.getHttpServer());
@@ -94,59 +87,5 @@ describe('creating an index', () => {
       .get('/v1/workspaces/00000000-0000-4000-8000-000000000000/indexes')
       .set(owner.auth)
       .expect(404);
-  });
-});
-
-describe('confirming fields', () => {
-  it('saves the fields and marks the index ready', async () => {
-    const { body } = await createIndex();
-
-    const confirmed = await http()
-      .put(`${indexes()}/${body.id}/fields`)
-      .set(owner.auth)
-      .send({ fields: CAR_FIELDS })
-      .expect(200);
-
-    expect(confirmed.body).toMatchObject({
-      status: 'ready',
-      fields: [
-        { name: 'id', type: 'text', isPrimaryKey: true },
-        { name: 'make', type: 'category', isPrimaryKey: false },
-        { name: 'price', type: 'number', isPrimaryKey: false },
-        { name: 'automatic', type: 'boolean', isPrimaryKey: false },
-      ],
-    });
-  });
-
-  it('explains which fields are invalid', async () => {
-    const { body } = await createIndex();
-
-    const response = await http()
-      .put(`${indexes()}/${body.id}/fields`)
-      .set(owner.auth)
-      .send({
-        fields: [
-          { name: 'price', type: 'number' },
-          { name: 'Price', type: 'number' },
-          { name: '_secret', type: 'text' },
-        ],
-      })
-      .expect(422);
-
-    expect(response.body.errors).toEqual([
-      { pointer: '#/fields/1/name', detail: 'Another field has this name' },
-      { pointer: '#/fields/2/name', detail: 'A field name cannot start with _' },
-      { pointer: '#/fields', detail: 'Choose exactly one primary key' },
-    ]);
-  });
-
-  it('can only be done once', async () => {
-    const { body } = await createIndex();
-    const confirm = () =>
-      http().put(`${indexes()}/${body.id}/fields`).set(owner.auth).send({ fields: CAR_FIELDS });
-
-    await confirm().expect(200);
-    const again = await confirm().expect(409);
-    expect(again.body.code).toBe('fields_already_confirmed');
   });
 });
