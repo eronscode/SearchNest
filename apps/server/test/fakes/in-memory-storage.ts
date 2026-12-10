@@ -46,6 +46,14 @@ export class InMemoryStorage implements FileStorage {
     this.files.set(key, Buffer.concat(chunks));
   }
 
+  async deletePrefix(prefix: string): Promise<void> {
+    for (const key of this.files.keys()) if (key.startsWith(prefix)) this.files.delete(key);
+  }
+
+  keys(): string[] {
+    return [...this.files.keys()];
+  }
+
   upload(url: string, content: string): void {
     const key = this.uploads.get(url);
     if (!key) throw new Error(`No upload URL ${url}`);
