@@ -20,6 +20,7 @@ import { UpdateMeHandler } from './application/command/update-me/update-me.handl
 import { UpdateWorkspaceHandler } from './application/command/update-workspace/update-workspace.handler.js';
 import { VerifyEmailHandler } from './application/command/verify-email/verify-email.handler.js';
 import { GetMeHandler } from './application/query/get-me/get-me.handler.js';
+import { GetMemberNamesHandler } from './application/query/get-member-names/get-member-names.handler.js';
 import { GetWorkspaceAccessHandler } from './application/query/get-workspace-access/get-workspace-access.handler.js';
 import { MemberTokenRepositoryImpl } from './infrastructure/database/repository/member-token.repository.js';
 import { MemberRepositoryImpl } from './infrastructure/database/repository/member.repository.js';
@@ -54,7 +55,7 @@ const commandHandlers = [
   UpdateWorkspaceHandler,
 ];
 
-const queryHandlers = [GetMeHandler, GetWorkspaceAccessHandler];
+const queryHandlers = [GetMeHandler, GetMemberNamesHandler, GetWorkspaceAccessHandler];
 
 const repositories = [
   { provide: MEMBER_REPOSITORY, useClass: MemberRepositoryImpl },
