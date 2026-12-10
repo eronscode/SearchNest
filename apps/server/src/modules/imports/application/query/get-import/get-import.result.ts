@@ -6,6 +6,8 @@ import type {
 } from '@/modules/imports/domain/entity/import.entity.js';
 import type { ImportEntity } from '@/modules/imports/infrastructure/database/entity/import.entity.js';
 
+export type ImportCreator = { id: string; name: string | null };
+
 export type ImportResult = {
   id: string;
   indexId: string;
@@ -16,7 +18,7 @@ export type ImportResult = {
   fileName: string | null;
   sizeBytes: number | null;
   progress: number;
-  createdByMemberId: string | null;
+  createdBy: ImportCreator | null;
   receivedCount: number;
   createdCount: number;
   updatedCount: number;
@@ -38,7 +40,7 @@ function progressOf(row: ImportEntity): number {
 }
 
 export const ImportResultMapper = {
-  fromRow(row: ImportEntity): ImportResult {
+  fromRow(row: ImportEntity, names: ReadonlyMap<string, string>): ImportResult {
     return {
       id: row.id,
       indexId: row.indexId,
@@ -49,7 +51,9 @@ export const ImportResultMapper = {
       fileName: row.upload?.fileName ?? null,
       sizeBytes: row.upload?.sizeBytes ?? null,
       progress: progressOf(row),
-      createdByMemberId: row.createdByMemberId,
+      createdBy: row.createdByMemberId
+        ? { id: row.createdByMemberId, name: names.get(row.createdByMemberId) ?? null }
+        : null,
       receivedCount: row.receivedCount,
       createdCount: row.createdCount,
       updatedCount: row.updatedCount,
