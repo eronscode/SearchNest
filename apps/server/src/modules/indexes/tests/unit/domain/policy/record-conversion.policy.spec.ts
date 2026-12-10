@@ -3,13 +3,13 @@ import { Field } from '@/modules/indexes/domain/entity/field.entity.js';
 import { RecordConversionPolicy } from '@/modules/indexes/domain/policy/record-conversion.policy.js';
 
 const fields = [
-  Field.define({ name: 'id', type: 'text', isId: true }, 0),
-  Field.define({ name: 'price', type: 'number', isId: false }, 1),
-  Field.define({ name: 'automatic', type: 'boolean', isId: false }, 2),
+  Field.define({ name: 'id', type: 'text', isPrimaryKey: true }, 0),
+  Field.define({ name: 'price', type: 'number', isPrimaryKey: false }, 1),
+  Field.define({ name: 'automatic', type: 'boolean', isPrimaryKey: false }, 2),
 ];
 
 describe('RecordConversionPolicy', () => {
-  it('converts known fields, leaves out empty ones and keeps unknown fields', () => {
+  it('converts known fields and leaves out empty and unknown ones', () => {
     expect(
       RecordConversionPolicy.convert(fields, {
         id: 42,
@@ -21,9 +21,8 @@ describe('RecordConversionPolicy', () => {
     ).toEqual({
       ok: true,
       id: '42',
-      document: { id: '42', price: 12500, farbe: 'rot' },
+      document: { id: '42', price: 12500 },
       convertedFields: ['id', 'price'],
-      unknownFields: { farbe: 'rot' },
     });
   });
 
@@ -31,7 +30,7 @@ describe('RecordConversionPolicy', () => {
     expect(RecordConversionPolicy.convert(fields, { price: 1 })).toEqual({
       ok: false,
       recordId: null,
-      rejection: { field: 'id', value: null, reason: 'Has no ID' },
+      rejection: { field: 'id', value: null, reason: 'Has no primary key' },
     });
   });
 

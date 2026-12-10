@@ -21,6 +21,7 @@ export class WriteRecordsCommand extends Command<WriteRecordsResult> {
     readonly indexId: string,
     readonly importId: string | null,
     readonly records: readonly Record<string, unknown>[],
+    readonly replacementId?: string,
   ) {
     super();
   }
