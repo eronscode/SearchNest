@@ -13,3 +13,5 @@ docs/adr/
 apps/server/test/.tmp-migrations/
 prototypes/
 CLAUDE.md
+
+apps/demo/cars/data/

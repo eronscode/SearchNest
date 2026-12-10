@@ -3,3 +3,4 @@ dist/
 coverage/
 .turbo/
 prototypes/
+apps/demo/cars/data/
