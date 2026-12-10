@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Permission } from '@searchnest/authorization';
@@ -16,6 +17,8 @@ import {
   CreateIndexRequest,
   type IndexListResponse,
   type IndexResponse,
+  ListRecordsRequest,
+  type RecordListResponse,
   UpdateIndexRequest,
 } from '@searchnest/contracts';
 import type { AuthenticatedMember, WorkspaceContext } from '@/platform/http/auth/auth-request.js';
@@ -27,6 +30,7 @@ import { ConfirmFieldsCommand } from '@/modules/indexes/application/command/conf
 import { CreateIndexCommand } from '@/modules/indexes/application/command/create-index/create-index.command.js';
 import { RenameIndexCommand } from '@/modules/indexes/application/command/rename-index/rename-index.command.js';
 import { GetIndexQuery } from '@/modules/indexes/application/query/get-index/get-index.query.js';
+import { ListRecordsQuery } from '@/modules/indexes/application/query/list-records/list-records.query.js';
 import { ListIndexesQuery } from '@/modules/indexes/application/query/list-indexes/list-indexes.query.js';
 import { IndexNotFoundError } from '@/modules/indexes/domain/error/indexes.errors.js';
 import { IndexIdPipe } from '@/modules/indexes/api/http/pipe/index-id.pipe.js';
@@ -70,6 +74,20 @@ export class IndexesController {
     const index = await this.queryBus.execute(new GetIndexQuery(workspace.workspaceId, indexId));
     if (!index) throw new IndexNotFoundError();
     return IndexResponseMapper.toResponse(index);
+  }
+
+  @Get(':indexId/records')
+  @RequirePermission(Permission.IndexesRead)
+  async records(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('indexId', IndexIdPipe) indexId: string,
+    @Query(new ZodValidationPipe(ListRecordsRequest)) query: ListRecordsRequest,
+  ): Promise<RecordListResponse> {
+    const page = await this.queryBus.execute(
+      new ListRecordsQuery(workspace.workspaceId, indexId, query.q, query.after),
+    );
+    if (!page) throw new IndexNotFoundError();
+    return page;
   }
 
   @Patch(':indexId')
