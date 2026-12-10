@@ -14,7 +14,7 @@ export class IndexNotReadyError extends AppError {
   readonly code = 'index_not_ready';
 
   constructor() {
-    super('Confirm the fields of this index first');
+    super('Import data into this index first');
   }
 }
 

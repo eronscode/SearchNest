@@ -1,6 +1,6 @@
 import { Inject } from '@nestjs/common';
-import { CommandHandler, type ICommandHandler, QueryBus } from '@nestjs/cqrs';
-import { GetIndexQuery } from '@/modules/indexes/index.js';
+import { CommandBus, CommandHandler, type ICommandHandler, QueryBus } from '@nestjs/cqrs';
+import { DefineFieldsCommand, GetIndexQuery } from '@/modules/indexes/index.js';
 import { Transactions } from '@/platform/database/transactions.js';
 import { FILE_STORAGE, type FileStorage } from '@/platform/storage/file-storage.js';
 import { Import } from '@/modules/imports/domain/entity/import.entity.js';
@@ -25,6 +25,7 @@ import { StartImportCommand } from './start-import.command.js';
 export class StartImportHandler implements ICommandHandler<StartImportCommand> {
   constructor(
     private readonly transactions: Transactions,
+    private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
     @Inject(UPLOAD_REPOSITORY) private readonly uploads: UploadRepository,
     @Inject(IMPORT_REPOSITORY) private readonly imports: ImportRepository,
@@ -41,9 +42,14 @@ export class StartImportHandler implements ICommandHandler<StartImportCommand> {
     if (started && started.workspaceId === command.workspaceId && started.indexId === index.id) {
       return { id: started.id };
     }
-    if (index.status !== 'ready') throw new IndexNotReadyError();
+    if (index.status !== 'ready' && !command.fields) throw new IndexNotReadyError();
 
     return this.transactions.run(async () => {
+      if (command.fields) {
+        await this.commandBus.execute(
+          new DefineFieldsCommand(command.workspaceId, index.id, command.fields),
+        );
+      }
       const upload = await this.uploads.findById(command.workspaceId, command.uploadId, {
         lock: true,
       });
