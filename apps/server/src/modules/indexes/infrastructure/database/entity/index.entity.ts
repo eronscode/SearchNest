@@ -25,6 +25,9 @@ export class IndexEntity {
   @Column({ type: 'timestamptz', nullable: true })
   recordsUpdatedAt!: Date | null;
 
+  @Column({ type: 'timestamptz', nullable: true })
+  deletedAt!: Date | null;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt!: Date;
 
