@@ -16,10 +16,7 @@ export const FieldDefinition = z.object({
 });
 export type FieldDefinition = z.infer<typeof FieldDefinition>;
 
-export const ConfirmFieldsRequest = z.object({
-  fields: z.array(FieldDefinition).min(1).max(MAX_FIELDS),
-});
-export type ConfirmFieldsRequest = z.infer<typeof ConfirmFieldsRequest>;
+export const FieldDefinitions = z.array(FieldDefinition).min(1).max(MAX_FIELDS);
 
 export type IndexStatus = 'setting_up' | 'ready';
 
