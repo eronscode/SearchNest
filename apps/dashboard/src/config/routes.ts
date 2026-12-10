@@ -9,6 +9,11 @@ export const Routes = {
   workspace: {
     root: '/workspaces/:workspaceId',
     indexes: '/workspaces/:workspaceId/indexes',
+    index: '/workspaces/:workspaceId/indexes/:indexId',
+    indexData: '/workspaces/:workspaceId/indexes/:indexId/data',
+    indexFields: '/workspaces/:workspaceId/indexes/:indexId/data/fields',
+    indexImports: '/workspaces/:workspaceId/indexes/:indexId/data/imports',
+    importDetail: '/workspaces/:workspaceId/indexes/:indexId/imports/:importId',
     settings: '/workspaces/:workspaceId/settings',
     account: '/workspaces/:workspaceId/account',
   },

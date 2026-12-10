@@ -6,7 +6,9 @@
   "description": "Bob's Cars: a small static demo site that uses the SearchNest embed.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "data": "node scripts/generate-data.mjs",
+    "data:large": "node scripts/generate-data.mjs 100000"
   },
   "devDependencies": {
     "vite": "^8.4.0"
