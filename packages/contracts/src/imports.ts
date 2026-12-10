@@ -1,4 +1,4 @@
-import { FieldDefinitions } from './indexes.js';
+import { type FieldChange, FieldDefinitions } from './indexes.js';
 import { z } from 'zod';
 
 export const UPLOAD_FILE_EXTENSIONS = ['.csv', '.json'] as const;
@@ -26,7 +26,8 @@ export type StartImportRequest = z.infer<typeof StartImportRequest>;
 
 export type ImportStatus = 'queued' | 'processing' | 'succeeded' | 'failed';
 
-export type ImportKind = 'import' | 'delete_records' | 'start_over' | 'delete_index';
+export type ImportKind =
+  'import' | 'delete_records' | 'start_over' | 'delete_index' | 'change_fields';
 
 export type ImportResponse = {
   id: string;
@@ -48,12 +49,16 @@ export type ImportResponse = {
   failureReason: string | null;
   hasRejectedFile: boolean;
   previousRecordCount: number | null;
+  fieldChanges: FieldChange[];
+  clearedValues: { field: string; count: number }[];
   createdAt: string;
   startedAt: string | null;
   finishedAt: string | null;
 };
 
 export type ImportListResponse = { imports: ImportResponse[] };
+
+export type ChangeFieldsResponse = ImportResponse | { changed: false };
 
 export const RejectedRecordsRequest = z.object({
   page: z.coerce.number().int().min(1).max(1000).default(1),
