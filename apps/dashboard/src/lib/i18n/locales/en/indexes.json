@@ -42,7 +42,8 @@
     "index": "Index",
     "last-import": "Last import",
     "no-imports": "No imports yet",
-    "loading": "Loading indexes"
+    "loading": "Loading indexes",
+    "created": "Created"
   },
   "next-steps": {
     "import-data": "Import data",

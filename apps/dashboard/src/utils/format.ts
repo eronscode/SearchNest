@@ -25,6 +25,9 @@ export const formatBytes = (bytes: number) => {
   }).format(bytes / 1024 ** power);
 };
 
+export const formatDate = (value: string | Date) =>
+  new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(value));
+
 export const formatDateTime = (value: string | Date) =>
   new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(
     new Date(value),

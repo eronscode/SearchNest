@@ -45,13 +45,16 @@ export const IndexList = ({ workspaceId, newIndexAction }: IndexListProps) => {
             <Table.HeaderCell className="hidden w-[24%] md:table-cell">
               {t('list.last-import')}
             </Table.HeaderCell>
+            <Table.HeaderCell className="hidden w-[130px] lg:table-cell">
+              {t('list.created')}
+            </Table.HeaderCell>
             <Table.HeaderCell className="w-[1%] md:w-[24%]">
               <span className="hidden md:inline">{t('list.next-step')}</span>
             </Table.HeaderCell>
           </Table.Row>
         </Table.Head>
         {indexes.isPending ? (
-          <Table.Skeleton columns={4} rows={3} label={t('list.loading')} />
+          <Table.Skeleton columns={5} rows={3} label={t('list.loading')} />
         ) : (
           <Table.Body>
             {indexes.data.map((index) => (
