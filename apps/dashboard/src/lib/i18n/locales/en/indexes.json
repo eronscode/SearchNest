@@ -81,11 +81,12 @@
     },
     "search-page": {
       "title": "Set up the search page",
-      "description": "Choose what each result shows and which filters visitors get. Coming soon."
+      "description": "Choose what each result shows and which filters visitors get."
     },
     "install": {
       "title": "Install on your site"
-    }
+    },
+    "done": "Done"
   },
   "field-types": {
     "text": "Text",
