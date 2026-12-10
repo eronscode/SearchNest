@@ -104,8 +104,10 @@ describe('FieldsPanel', () => {
 
     const dialog = screen.getByRole('alertdialog');
     within(dialog).getByText('Save 1 field change?');
+    within(dialog).getByText('Change type');
     within(dialog).getByText('price');
-    within(dialog).getByText('Text → Number');
+    within(dialog).getByText('Text');
+    within(dialog).getByText('Number');
     await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
 
     expect(mocks.mutate.mock.calls[0]![0]).toEqual({

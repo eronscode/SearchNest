@@ -1,7 +1,9 @@
 import type { FieldChange } from '@searchnest/contracts';
 import type { FieldType } from '@searchnest/fields';
+import { ArrowRightIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Badge } from '@/components/Badge';
 import { cn } from '@/utils/cn';
 
 export type FieldChangeListProps = { changes: readonly FieldChange[] };
@@ -27,19 +29,24 @@ export const FieldChangeList = ({ changes }: FieldChangeListProps) => {
         </Group>
       )}
       {types.length > 0 && (
-        <Group label={t('fields.changes.type')}>
-          {types.map((change) => (
-            <span key={change.name} className="flex items-center gap-1.5">
-              <span className={chip}>{change.name}</span>
-              <span className="font-mono text-xs text-fg-2">
-                {t('fields.changes.type-to', {
-                  from: typeName(change.from),
-                  to: typeName(change.to),
-                })}
-              </span>
-            </span>
-          ))}
-        </Group>
+        <div className="border-b border-line py-2 last:border-b-0">
+          <dt className="mb-1.5 text-fg-2">{t('fields.changes.type')}</dt>
+          <dd className="grid w-fit grid-cols-[auto_auto_auto_auto] items-center gap-x-3 gap-y-1.5">
+            {types.map((change) => (
+              <div key={change.name} className="contents">
+                <span className="font-mono text-xs">{change.name}</span>
+                <Badge className="justify-self-start line-through">{typeName(change.from)}</Badge>
+                <span className="text-fg-3">
+                  <ArrowRightIcon aria-hidden className="size-3.5" />
+                  <span className="sr-only">{t('fields.changes.to')}</span>
+                </span>
+                <Badge tone="accent" className="justify-self-start">
+                  {typeName(change.to)}
+                </Badge>
+              </div>
+            ))}
+          </dd>
+        </div>
       )}
       {adds.length > 0 && (
         <Group label={t('fields.changes.add')}>

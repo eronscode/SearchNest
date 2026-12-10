@@ -120,8 +120,8 @@
     },
     "changes": {
       "delete": "Delete",
-      "type": "Change",
-      "type-to": "{{from}} → {{to}}",
+      "type": "Change type",
+      "to": "to",
       "add": "Add"
     },
     "delete": "Delete {{field}}",
