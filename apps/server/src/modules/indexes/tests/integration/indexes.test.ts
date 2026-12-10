@@ -51,6 +51,18 @@ describe('creating an index', () => {
     expect(list.body.indexes.map((index: { id: string }) => index.id)).toEqual([created.body.id]);
   });
 
+  it('lists the newest index first', async () => {
+    const first = await createIndex('Cars');
+    const second = await createIndex('Bikes');
+
+    const list = await http().get(indexes()).set(owner.auth).expect(200);
+
+    expect(list.body.indexes.map((index: { id: string }) => index.id)).toEqual([
+      second.body.id,
+      first.body.id,
+    ]);
+  });
+
   it('refuses a name already used in the workspace, ignoring case', async () => {
     await createIndex('Cars');
 
