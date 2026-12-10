@@ -12,7 +12,7 @@ export type UpdateIndexRequest = z.infer<typeof UpdateIndexRequest>;
 export const FieldDefinition = z.object({
   name: z.string().min(1).max(FIELD_NAME_MAX_LENGTH),
   type: z.enum(FIELD_TYPES),
-  isId: z.boolean().default(false),
+  isPrimaryKey: z.boolean().default(false),
 });
 export type FieldDefinition = z.infer<typeof FieldDefinition>;
 
@@ -23,7 +23,11 @@ export type ConfirmFieldsRequest = z.infer<typeof ConfirmFieldsRequest>;
 
 export type IndexStatus = 'setting_up' | 'ready';
 
-export type FieldResponse = { name: string; type: (typeof FIELD_TYPES)[number]; isId: boolean };
+export type FieldResponse = {
+  name: string;
+  type: (typeof FIELD_TYPES)[number];
+  isPrimaryKey: boolean;
+};
 
 export type IndexResponse = {
   id: string;
@@ -36,3 +40,17 @@ export type IndexResponse = {
 };
 
 export type IndexListResponse = { indexes: IndexResponse[] };
+
+export const ListRecordsRequest = z.object({
+  q: z.string().trim().max(200).optional(),
+  after: z.string().max(2000).optional(),
+});
+export type ListRecordsRequest = z.infer<typeof ListRecordsRequest>;
+
+export type RecordResponse = { id: string; values: Record<string, unknown> };
+
+export type RecordListResponse = {
+  records: RecordResponse[];
+  total: number;
+  next: string | null;
+};

@@ -16,15 +16,22 @@ export type UploadResponse = {
   expiresAt: string;
 };
 
-export const StartImportRequest = z.object({ uploadId: z.uuid() });
+export const StartImportRequest = z.object({
+  uploadId: z.uuid(),
+  replace: z.boolean().default(false),
+});
 export type StartImportRequest = z.infer<typeof StartImportRequest>;
 
 export type ImportStatus = 'queued' | 'processing' | 'succeeded' | 'failed';
 
+export type ImportKind = 'import' | 'delete_records' | 'start_over' | 'delete_index';
+
 export type ImportResponse = {
   id: string;
   indexId: string;
-  source: 'file' | 'api';
+  kind: ImportKind;
+  source: 'file' | 'api' | null;
+  replace: boolean;
   status: ImportStatus;
   fileName: string | null;
   sizeBytes: number | null;
@@ -38,6 +45,7 @@ export type ImportResponse = {
   rejections: { field: string | null; reason: string; count: number }[];
   failureReason: string | null;
   hasRejectedFile: boolean;
+  previousRecordCount: number | null;
   createdAt: string;
   startedAt: string | null;
   finishedAt: string | null;
