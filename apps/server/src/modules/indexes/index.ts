@@ -15,5 +15,13 @@ export { ClearStorageCommand } from './application/command/clear-storage/clear-s
 export { StartOverCommand } from './application/command/start-over/start-over.command.js';
 export { HideIndexCommand } from './application/command/hide-index/hide-index.command.js';
 export { PurgeIndexCommand } from './application/command/purge-index/purge-index.command.js';
+export { PlanFieldChangeCommand } from './application/command/plan-field-change/plan-field-change.command.js';
+export { PrepareFieldChangeCommand } from './application/command/prepare-field-change/prepare-field-change.command.js';
+export {
+  RebuildRecordsCommand,
+  type RebuildRecordsResult,
+} from './application/command/rebuild-records/rebuild-records.command.js';
+export { CompleteFieldChangeCommand } from './application/command/complete-field-change/complete-field-change.command.js';
+export type { FieldChange } from './domain/value-object/field-change.value-object.js';
 export { GetIndexQuery } from './application/query/get-index/get-index.query.js';
 export type { FieldResult, IndexResult } from './application/query/get-index/get-index.result.js';
