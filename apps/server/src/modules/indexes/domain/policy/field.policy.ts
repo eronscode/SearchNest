@@ -36,6 +36,27 @@ export class FieldPolicy {
     return problems;
   }
 
+  static changeProblems(
+    existing: readonly FieldDefinition[],
+    requested: readonly FieldDefinition[],
+  ): FieldError[] {
+    const problems = FieldPolicy.problems(requested);
+    const current = existing.find((field) => field.isPrimaryKey);
+    const index = requested.findIndex((field) => field.isPrimaryKey);
+    const chosen = requested[index];
+    if (
+      current &&
+      chosen &&
+      (chosen.name.toLowerCase() !== current.name.toLowerCase() || chosen.type !== current.type)
+    ) {
+      problems.push({
+        pointer: `#/fields/${index}/isPrimaryKey`,
+        detail: 'The primary key cannot change',
+      });
+    }
+    return problems;
+  }
+
   static additionProblems(
     existing: readonly FieldDefinition[],
     requested: readonly FieldDefinition[],

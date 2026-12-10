@@ -12,6 +12,7 @@ export const IndexMapper = {
       name: row.name,
       status: row.status as IndexStatus,
       searchIndexName: row.searchIndexName,
+      fieldsVersion: row.fieldsVersion,
       createdByMemberId: row.createdByMemberId,
       recordsUpdatedAt: row.recordsUpdatedAt,
       deletedAt: row.deletedAt,
@@ -24,6 +25,7 @@ export const IndexMapper = {
             type: field.type as FieldType,
             isPrimaryKey: field.isPrimaryKey,
             position: field.position,
+            deletedAt: field.deletedAt,
           }),
         ),
     });
@@ -36,6 +38,7 @@ export const IndexMapper = {
       name: index.name,
       status: index.status,
       searchIndexName: index.searchIndexName,
+      fieldsVersion: index.fieldsVersion,
       createdByMemberId: index.createdByMemberId,
       recordsUpdatedAt: index.recordsUpdatedAt,
       deletedAt: index.deletedAt,
@@ -43,13 +46,14 @@ export const IndexMapper = {
   },
 
   fieldsToPersistence(index: Index): Partial<FieldEntity>[] {
-    return index.fields.map((field) => ({
+    return index.allFields.map((field) => ({
       id: field.id,
       indexId: index.id,
       name: field.name,
       type: field.type,
       isPrimaryKey: field.isPrimaryKey,
       position: field.position,
+      deletedAt: field.deletedAt,
     }));
   },
 };

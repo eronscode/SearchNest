@@ -115,3 +115,76 @@ describe('Index', () => {
     expect(index.deletedAt).toEqual(new Date('2026-11-29T10:00:00Z'));
   });
 });
+
+describe('Index field changes', () => {
+  const readyIndex = () => {
+    const index = newIndex();
+    index.defineFields([
+      { name: 'id', type: 'text', isPrimaryKey: true },
+      { name: 'price', type: 'text', isPrimaryKey: false },
+    ]);
+    return index;
+  };
+
+  it('plans a type change from the full list of fields, matching names in any case', () => {
+    const index = readyIndex();
+    const changes = index.planFieldChange(index.fieldsVersion, [
+      { name: 'id', type: 'text', isPrimaryKey: true },
+      { name: 'Price', type: 'number', isPrimaryKey: false },
+    ]);
+    expect(changes).toEqual([{ change: 'type', name: 'price', from: 'text', to: 'number' }]);
+  });
+
+  it('plans nothing when the list matches the current fields', () => {
+    const index = readyIndex();
+    expect(
+      index.planFieldChange(
+        index.fieldsVersion,
+        index.fields.map(({ name, type, isPrimaryKey }) => ({ name, type, isPrimaryKey })),
+      ),
+    ).toEqual([]);
+  });
+
+  it('changes the type when the change is applied, and moves to a new fields version', () => {
+    const index = readyIndex();
+    const version = index.fieldsVersion;
+    const changes = index.planFieldChange(version, [
+      { name: 'id', type: 'text', isPrimaryKey: true },
+      { name: 'price', type: 'number', isPrimaryKey: false },
+    ]);
+
+    expect(index.fieldsAfter(changes).map((field) => field.type)).toEqual(['text', 'number']);
+    expect(index.fields.map((field) => field.type)).toEqual(['text', 'text']);
+
+    index.applyFieldChange(changes, new Date());
+    expect(index.fields.map((field) => field.type)).toEqual(['text', 'number']);
+    expect(index.fieldsVersion).toBe(version + 1);
+  });
+});
+
+describe('Index field deletes', () => {
+  const readyIndex = () => {
+    const index = newIndex();
+    index.defineFields([
+      { name: 'id', type: 'text', isPrimaryKey: true },
+      { name: 'colour', type: 'category', isPrimaryKey: false },
+    ]);
+    return index;
+  };
+
+  it('plans a delete for a field missing from the list', () => {
+    const index = readyIndex();
+    expect(
+      index.planFieldChange(index.fieldsVersion, [
+        { name: 'id', type: 'text', isPrimaryKey: true },
+      ]),
+    ).toEqual([{ change: 'delete', name: 'colour', type: 'category' }]);
+  });
+
+  it('keeps a deleted field apart from the current fields', () => {
+    const index = readyIndex();
+    index.applyFieldChange([{ change: 'delete', name: 'colour', type: 'category' }], new Date());
+    expect(index.fields.map((field) => field.name)).toEqual(['id']);
+    expect(index.allFields.find((field) => field.name === 'colour')?.isDeleted).toBe(true);
+  });
+});

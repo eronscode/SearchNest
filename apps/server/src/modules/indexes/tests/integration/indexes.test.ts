@@ -44,6 +44,8 @@ describe('creating an index', () => {
       recordsUpdatedAt: null,
       createdAt: expect.any(String),
       fields: [],
+      fieldsVersion: 1,
+      deletedFieldNames: [],
     });
     const list = await http().get(indexes()).set(owner.auth).expect(200);
     expect(list.body.indexes.map((index: { id: string }) => index.id)).toEqual([created.body.id]);

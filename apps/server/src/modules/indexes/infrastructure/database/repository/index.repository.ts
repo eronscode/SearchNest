@@ -49,7 +49,7 @@ export class IndexRepositoryImpl implements IndexRepository {
 
   async saveFields(index: Index): Promise<void> {
     await this.manager.delete(FieldEntity, { indexId: index.id });
-    if (index.fields.length === 0) return;
+    if (index.allFields.length === 0) return;
     await this.manager.insert(FieldEntity, IndexMapper.fieldsToPersistence(index));
   }
 

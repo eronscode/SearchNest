@@ -13,6 +13,8 @@ export type IndexResult = {
   recordsUpdatedAt: Date | null;
   createdAt: Date;
   fields: FieldResult[];
+  fieldsVersion: number;
+  deletedFieldNames: string[];
 };
 
 export const IndexResultMapper = {
@@ -25,13 +27,18 @@ export const IndexResultMapper = {
       recordCount,
       recordsUpdatedAt: row.recordsUpdatedAt,
       createdAt: row.createdAt,
-      fields: [...fields]
+      fields: fields
+        .filter((field) => field.deletedAt === null)
         .sort((a, b) => a.position - b.position)
         .map((field) => ({
           name: field.name,
           type: field.type as FieldType,
           isPrimaryKey: field.isPrimaryKey,
         })),
+      fieldsVersion: row.fieldsVersion,
+      deletedFieldNames: fields
+        .filter((field) => field.deletedAt !== null)
+        .map((field) => field.name),
     };
   },
 };

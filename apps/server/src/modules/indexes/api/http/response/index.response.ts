@@ -11,6 +11,8 @@ export const IndexResponseMapper = {
       recordsUpdatedAt: index.recordsUpdatedAt?.toISOString() ?? null,
       createdAt: index.createdAt.toISOString(),
       fields: index.fields.map(({ name, type, isPrimaryKey }) => ({ name, type, isPrimaryKey })),
+      fieldsVersion: index.fieldsVersion,
+      deletedFieldNames: index.deletedFieldNames,
     };
   },
 
