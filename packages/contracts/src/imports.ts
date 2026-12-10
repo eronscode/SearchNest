@@ -1,3 +1,4 @@
+import { FieldDefinitions } from './indexes.js';
 import { z } from 'zod';
 
 export const UPLOAD_FILE_EXTENSIONS = ['.csv', '.json'] as const;
@@ -19,6 +20,7 @@ export type UploadResponse = {
 export const StartImportRequest = z.object({
   uploadId: z.uuid(),
   replace: z.boolean().default(false),
+  fields: FieldDefinitions.optional(),
 });
 export type StartImportRequest = z.infer<typeof StartImportRequest>;
 
@@ -36,7 +38,7 @@ export type ImportResponse = {
   fileName: string | null;
   sizeBytes: number | null;
   progress: number;
-  createdByMemberId: string | null;
+  createdBy: { id: string; name: string | null } | null;
   receivedCount: number;
   createdCount: number;
   updatedCount: number;

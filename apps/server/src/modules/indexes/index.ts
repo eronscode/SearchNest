@@ -5,6 +5,7 @@ export {
   WriteRecordsCommand,
   type WriteRecordsResult,
 } from './application/command/write-records/write-records.command.js';
+export { DefineFieldsCommand } from './application/command/define-fields/define-fields.command.js';
 export { PrepareStorageCommand } from './application/command/prepare-storage/prepare-storage.command.js';
 export { PrepareReplacementCommand } from './application/command/prepare-replacement/prepare-replacement.command.js';
 export { CompleteReplacementCommand } from './application/command/complete-replacement/complete-replacement.command.js';

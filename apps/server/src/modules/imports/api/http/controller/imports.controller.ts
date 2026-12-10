@@ -61,6 +61,7 @@ export class ImportsController {
         member.memberId,
         body.uploadId,
         body.replace,
+        body.fields,
       ),
     );
     return this.importResponse(workspace.workspaceId, indexId, id);

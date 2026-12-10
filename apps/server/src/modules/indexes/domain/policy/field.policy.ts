@@ -35,4 +35,39 @@ export class FieldPolicy {
     }
     return problems;
   }
+
+  static additionProblems(
+    existing: readonly FieldDefinition[],
+    requested: readonly FieldDefinition[],
+  ): FieldError[] {
+    const problems: FieldError[] = [];
+    const known = new Set(existing.map((field) => field.name.toLowerCase()));
+    const seen = new Set<string>();
+    let added = 0;
+    requested.forEach((field, index) => {
+      const key = field.name.toLowerCase();
+      if (
+        field.isPrimaryKey &&
+        !existing.some((item) => item.isPrimaryKey && item.name.toLowerCase() === key)
+      ) {
+        problems.push({
+          pointer: `#/fields/${index}/isPrimaryKey`,
+          detail: 'The primary key is already chosen and cannot change',
+        });
+      }
+      if (known.has(key)) return;
+      added++;
+      const nameProblem = fieldNameProblem(field.name);
+      if (nameProblem) {
+        problems.push({ pointer: `#/fields/${index}/name`, detail: nameProblem });
+      } else if (seen.has(key)) {
+        problems.push({ pointer: `#/fields/${index}/name`, detail: 'Another field has this name' });
+      }
+      seen.add(key);
+    });
+    if (existing.length + added > MAX_FIELDS) {
+      problems.push({ pointer: '#/fields', detail: `Use at most ${MAX_FIELDS} fields` });
+    }
+    return problems;
+  }
 }

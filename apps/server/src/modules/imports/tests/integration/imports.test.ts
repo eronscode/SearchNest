@@ -1,9 +1,11 @@
 import type { Client } from '@opensearch-project/opensearch';
 import type { Redis } from 'ioredis';
+import { CommandBus } from '@nestjs/cqrs';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { OutboxRelay, WritesConsumer } from '@/modules/imports/index.js';
+import { DefineFieldsCommand } from '@/modules/indexes/index.js';
 import { REDIS } from '@/platform/cache/redis.js';
 import type { Config } from '@/platform/config/config.js';
 import { CONFIG } from '@/platform/config/config.module.js';
@@ -52,7 +54,9 @@ async function createIndex(withFields = true): Promise<void> {
   indexId = created.body.id;
   indexPath = `/v1/workspaces/${owner.workspaceId}/indexes/${indexId}`;
   if (!withFields) return;
-  await http().put(`${indexPath}/fields`).set(owner.auth).send({ fields: CAR_FIELDS }).expect(200);
+  await api.app
+    .get(CommandBus)
+    .execute(new DefineFieldsCommand(owner.workspaceId, indexId, CAR_FIELDS));
 }
 
 async function upload(fileName: string, content: string): Promise<string> {
@@ -183,6 +187,27 @@ describe('starting an import', () => {
     ]);
   });
 
+  it('says who started the import, by name or else by email', async () => {
+    await createIndex();
+    const first = await http()
+      .post(`${indexPath}/imports`)
+      .set(owner.auth)
+      .send({ uploadId: await upload('cars.csv', CARS_CSV) })
+      .expect(202);
+    expect(first.body.createdBy).toMatchObject({ name: 'owner@example.com' });
+
+    await http()
+      .patch('/v1/me')
+      .set(owner.auth)
+      .send({ firstName: 'Bob', lastName: 'Kessler' })
+      .expect(204);
+    const list = await http().get(`${indexPath}/imports`).set(owner.auth).expect(200);
+    expect(list.body.imports[0].createdBy).toEqual({
+      id: first.body.createdBy.id,
+      name: 'Bob Kessler',
+    });
+  });
+
   it('queues the imports of one index one at a time, so they reach the queue in order', async () => {
     await createIndex();
     const uploadId = await upload('cars.csv', CARS_CSV);
@@ -205,6 +230,137 @@ describe('starting an import', () => {
     await runner.commitTransaction();
     await runner.release();
     expect((await starting).status).toBe(202);
+  });
+});
+
+describe('fields that come with an import', () => {
+  const search = () => api.app.get<Client>(OPENSEARCH);
+  const searchIndexName = () =>
+    `${api.app.get<Config>(CONFIG).opensearchIndexPrefix}-records-${indexId}`;
+  const start = (uploadId: string, fields?: unknown) =>
+    http().post(`${indexPath}/imports`).set(owner.auth).send({ uploadId, fields });
+
+  it('defines the fields of a new index and creates its search index in the worker', async () => {
+    await createIndex(false);
+    const uploadId = await upload('cars.csv', CARS_CSV);
+
+    const started = await start(uploadId, CAR_FIELDS).expect(202);
+    const index = await http().get(indexPath).set(owner.auth).expect(200);
+    expect(index.body).toMatchObject({ status: 'ready', fields: CAR_FIELDS });
+
+    await api.runWorker();
+    const mappings = await search().indices.getMapping({ index: searchIndexName() });
+    expect(Object.values(mappings.body)[0]?.mappings).toMatchObject({
+      dynamic: 'false',
+      properties: { make: { type: 'keyword' }, price: { type: 'double' } },
+    });
+    const done = await http().get(`${indexPath}/imports/${started.body.id}`).set(owner.auth);
+    expect(done.body).toMatchObject({ status: 'succeeded', createdCount: 2, updatedCount: 1 });
+  });
+
+  it('saves nothing when the fields are invalid', async () => {
+    await createIndex(false);
+    const uploadId = await upload('cars.csv', CARS_CSV);
+
+    const response = await start(uploadId, [
+      { name: 'price', type: 'number' },
+      { name: 'Price', type: 'number' },
+      { name: '_secret', type: 'text' },
+    ]).expect(422);
+
+    expect(response.body.errors).toEqual([
+      { pointer: '#/fields/1/name', detail: 'Another field has this name' },
+      { pointer: '#/fields/2/name', detail: 'A field name cannot start with _' },
+      { pointer: '#/fields', detail: 'Choose exactly one primary key' },
+    ]);
+    const index = await http().get(indexPath).set(owner.auth).expect(200);
+    expect(index.body).toMatchObject({ status: 'setting_up', fields: [] });
+    const list = await http().get(`${indexPath}/imports`).set(owner.auth).expect(200);
+    expect(list.body.imports).toEqual([]);
+    await start(uploadId, CAR_FIELDS).expect(202);
+  });
+
+  it('returns the same import when the same request is sent again', async () => {
+    await createIndex(false);
+    const uploadId = await upload('cars.csv', CARS_CSV);
+
+    const first = await start(uploadId, CAR_FIELDS).expect(202);
+    const again = await start(uploadId, CAR_FIELDS).expect(202);
+    expect(again.body.id).toBe(first.body.id);
+  });
+
+  it('adds new fields to a ready index, leaving them empty on older records', async () => {
+    await createIndex();
+    await importFile('cars.csv', CARS_CSV);
+    const uploadId = await upload(
+      'more.json',
+      JSON.stringify([{ id: 'car-9', make: 'Kia', price: 8000, farbe: 'grün', extra: 'x' }]),
+    );
+
+    await start(uploadId, [{ name: 'farbe', type: 'category', isPrimaryKey: false }]).expect(202);
+    await api.runWorker();
+    await search().indices.refresh({ index: searchIndexName() });
+
+    const index = await http().get(indexPath).set(owner.auth).expect(200);
+    expect(index.body.fields.map((field: { name: string }) => field.name)).toEqual([
+      'id',
+      'make',
+      'price',
+      'automatic',
+      'farbe',
+    ]);
+    const added = await search().get({ index: searchIndexName(), id: 'car-9' });
+    expect(added.body._source).toEqual({ id: 'car-9', make: 'Kia', price: 8000, farbe: 'grün' });
+    const older = await search().get({ index: searchIndexName(), id: 'car-4' });
+    expect(older.body._source).not.toHaveProperty('farbe');
+  });
+
+  it('accepts known fields sent again with other letter case', async () => {
+    await createIndex();
+    const started = await http()
+      .post(`${indexPath}/imports`)
+      .set(owner.auth)
+      .send({
+        uploadId: await upload('cars.csv', CARS_CSV),
+        fields: [
+          { name: 'PRICE', type: 'number', isPrimaryKey: false },
+          { name: 'id', type: 'text', isPrimaryKey: false },
+        ],
+      })
+      .expect(202);
+    expect(started.body.status).toBe('queued');
+  });
+
+  it('returns the first import when a retry sends other fields', async () => {
+    await createIndex();
+    const uploadId = await upload('cars.csv', CARS_CSV);
+    const first = await http()
+      .post(`${indexPath}/imports`)
+      .set(owner.auth)
+      .send({ uploadId })
+      .expect(202);
+
+    const retry = await http()
+      .post(`${indexPath}/imports`)
+      .set(owner.auth)
+      .send({ uploadId, fields: [{ name: 'extra', type: 'text', isPrimaryKey: false }] })
+      .expect(202);
+
+    expect(retry.body.id).toBe(first.body.id);
+    const index = await http().get(indexPath).set(owner.auth).expect(200);
+    expect(index.body.fields).toHaveLength(4);
+  });
+
+  it('refuses to change the type of a field and saves nothing', async () => {
+    await createIndex();
+    const uploadId = await upload('cars.csv', CARS_CSV);
+
+    const response = await start(uploadId, [
+      { name: 'price', type: 'text', isPrimaryKey: false },
+    ]).expect(409);
+    expect(response.body.code).toBe('field_type_changed');
+    const list = await http().get(`${indexPath}/imports`).set(owner.auth).expect(200);
+    expect(list.body.imports).toEqual([]);
   });
 });
 
@@ -559,25 +715,21 @@ describe('changing all the records of an index', () => {
     expect(count).toBe(0);
   });
 
-  it('accepts new fields and an import right after starting over', async () => {
+  it('accepts a first import right after starting over', async () => {
     await createIndex();
     await importFile('cars.csv', CARS_CSV);
     await http().delete(`${indexPath}/fields`).set(owner.auth).expect(202);
-    await http()
-      .put(`${indexPath}/fields`)
+
+    const started = await http()
+      .post(`${indexPath}/imports`)
       .set(owner.auth)
       .send({
+        uploadId: await upload('new-cars.csv', 'id,make\ncar-9,Fiat\n'),
         fields: [
           { name: 'id', type: 'text', isPrimaryKey: true },
           { name: 'make', type: 'text', isPrimaryKey: false },
         ],
       })
-      .expect(200);
-
-    const started = await http()
-      .post(`${indexPath}/imports`)
-      .set(owner.auth)
-      .send({ uploadId: await upload('new-cars.csv', 'id,make\ncar-9,Fiat\n') })
       .expect(202);
     await api.runWorker();
 

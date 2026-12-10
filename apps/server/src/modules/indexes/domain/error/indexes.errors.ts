@@ -18,12 +18,12 @@ export class IndexNameTakenError extends AppError {
   }
 }
 
-export class FieldsAlreadyConfirmedError extends AppError {
+export class FieldTypeChangedError extends AppError {
   readonly kind = 'conflict';
-  readonly code = 'fields_already_confirmed';
+  readonly code = 'field_type_changed';
 
-  constructor() {
-    super('The fields of this index are already confirmed');
+  constructor(name: string) {
+    super(`The field ${name} already exists with another type, and field types can't change yet`);
   }
 }
 
@@ -32,7 +32,7 @@ export class IndexNotReadyError extends AppError {
   readonly code = 'index_not_ready';
 
   constructor() {
-    super('Confirm the fields of this index first');
+    super('Import data into this index first');
   }
 }
 

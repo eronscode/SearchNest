@@ -28,4 +28,60 @@ describe('FieldPolicy', () => {
       { pointer: '#/fields/0/type', detail: 'The primary key must be text or a number' },
     ]);
   });
+
+  describe('adding fields', () => {
+    const existing = [
+      { name: 'id', type: 'text' as const, isPrimaryKey: true },
+      { name: 'price', type: 'number' as const, isPrimaryKey: false },
+    ];
+
+    it('accepts new fields and skips the ones the index has, whatever their case', () => {
+      expect(
+        FieldPolicy.additionProblems(existing, [
+          { name: 'PRICE', type: 'number', isPrimaryKey: false },
+          { name: 'ID', type: 'text', isPrimaryKey: true },
+          { name: 'colour', type: 'category', isPrimaryKey: false },
+        ]),
+      ).toEqual([]);
+    });
+
+    it('refuses a new ID field', () => {
+      expect(
+        FieldPolicy.additionProblems(existing, [
+          { name: 'sku', type: 'text', isPrimaryKey: true },
+          { name: 'price', type: 'number', isPrimaryKey: true },
+        ]),
+      ).toEqual([
+        {
+          pointer: '#/fields/0/isPrimaryKey',
+          detail: 'The primary key is already chosen and cannot change',
+        },
+        {
+          pointer: '#/fields/1/isPrimaryKey',
+          detail: 'The primary key is already chosen and cannot change',
+        },
+      ]);
+    });
+
+    it('refuses the same new name twice and bad names', () => {
+      expect(
+        FieldPolicy.additionProblems(existing, [
+          { name: 'colour', type: 'text', isPrimaryKey: false },
+          { name: 'Colour', type: 'text', isPrimaryKey: false },
+          { name: '_hidden', type: 'text', isPrimaryKey: false },
+        ]).map((problem) => problem.pointer),
+      ).toEqual(['#/fields/1/name', '#/fields/2/name']);
+    });
+
+    it('counts the fields the index already has toward the limit', () => {
+      const many = Array.from({ length: 199 }, (_, number) => ({
+        name: `field_${number}`,
+        type: 'text' as const,
+        isPrimaryKey: false,
+      }));
+      expect(FieldPolicy.additionProblems(existing, many)).toEqual([
+        { pointer: '#/fields', detail: 'Use at most 200 fields' },
+      ]);
+    });
+  });
 });

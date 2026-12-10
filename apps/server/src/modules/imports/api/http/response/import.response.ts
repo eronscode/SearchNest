@@ -13,7 +13,7 @@ export const ImportResponseMapper = {
       fileName: item.fileName,
       sizeBytes: item.sizeBytes,
       progress: item.progress,
-      createdByMemberId: item.createdByMemberId,
+      createdBy: item.createdBy,
       receivedCount: item.receivedCount,
       createdCount: item.createdCount,
       updatedCount: item.updatedCount,

@@ -1,15 +1,19 @@
-import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import { type IQueryHandler, QueryBus, QueryHandler } from '@nestjs/cqrs';
 import { DataSource } from 'typeorm';
 import {
   type ImportResult,
   ImportResultMapper,
 } from '@/modules/imports/application/query/get-import/get-import.result.js';
+import { creatorNames } from '@/modules/imports/application/query/creator-names.js';
 import { ImportRows } from '@/modules/imports/application/query/import-rows.js';
 import { ListLatestImportsQuery } from './list-latest-imports.query.js';
 
 @QueryHandler(ListLatestImportsQuery)
 export class ListLatestImportsHandler implements IQueryHandler<ListLatestImportsQuery> {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly queryBus: QueryBus,
+  ) {}
 
   async execute({ workspaceId }: ListLatestImportsQuery): Promise<ImportResult[]> {
     const rows = await ImportRows.withUpload(this.dataSource.manager)
@@ -19,6 +23,7 @@ export class ListLatestImportsHandler implements IQueryHandler<ListLatestImports
       .orderBy('import.index_id')
       .addOrderBy('import.created_at', 'DESC')
       .getMany();
-    return rows.map(ImportResultMapper.fromRow);
+    const names = await creatorNames(this.queryBus, rows);
+    return rows.map((row) => ImportResultMapper.fromRow(row, names));
   }
 }
