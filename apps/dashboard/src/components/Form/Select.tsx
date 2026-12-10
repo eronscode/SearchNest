@@ -4,12 +4,14 @@ import { cn } from '@/utils/cn';
 
 export type SelectOption = { value: string; label: string };
 
-export type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
+export type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> & {
   id: string;
   label: ReactNode;
   options: readonly SelectOption[];
   helperText?: ReactNode;
   error?: string;
+  isLabelHidden?: boolean;
+  size?: 'md' | 'sm';
   wrapperClassName?: string;
   ref?: Ref<HTMLSelectElement>;
 };
@@ -20,6 +22,8 @@ export const Select = ({
   options,
   helperText,
   error,
+  isLabelHidden,
+  size = 'md',
   className,
   wrapperClassName,
   ...props
@@ -29,7 +33,7 @@ export const Select = ({
 
   return (
     <div className={cn('flex flex-col', wrapperClassName)}>
-      <label htmlFor={id} className="mb-1.5 text-[13px] font-medium">
+      <label htmlFor={id} className={isLabelHidden ? 'sr-only' : 'mb-1.5 text-[13px] font-medium'}>
         {label}
       </label>
       <div className="relative">
@@ -38,7 +42,8 @@ export const Select = ({
           aria-invalid={Boolean(error)}
           aria-describedby={message ? messageId : undefined}
           className={cn(
-            'h-9 w-full appearance-none rounded-control border border-line-strong bg-surface pr-8 pl-[11px] text-fg transition-[border-color,box-shadow] duration-150 focus:border-accent focus:shadow-ring focus:outline-none aria-invalid:border-danger',
+            'w-full appearance-none rounded-control border border-line-strong bg-surface pr-8 text-fg transition-[border-color,box-shadow] duration-150 focus:border-accent focus:shadow-ring focus:outline-none disabled:opacity-60 aria-invalid:border-danger',
+            size === 'sm' ? 'h-8 pl-2.5 text-[13px]' : 'h-9 pl-[11px]',
             className,
           )}
           {...props}
