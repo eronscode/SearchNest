@@ -23,6 +23,8 @@ export const ImportResponseMapper = {
       failureReason: item.failureReason,
       hasRejectedFile: item.hasRejectedFile,
       previousRecordCount: item.previousRecordCount,
+      fieldChanges: item.fieldChanges,
+      clearedValues: item.clearedValues,
       createdAt: item.createdAt.toISOString(),
       startedAt: item.startedAt?.toISOString() ?? null,
       finishedAt: item.finishedAt?.toISOString() ?? null,

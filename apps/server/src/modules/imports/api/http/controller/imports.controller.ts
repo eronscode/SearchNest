@@ -7,11 +7,16 @@ import {
   HttpStatus,
   Param,
   Post,
+  Put,
   Query,
+  Res,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Permission } from '@searchnest/authorization';
+import type { Response } from 'express';
 import {
+  ChangeFieldsRequest,
+  type ChangeFieldsResponse,
   type ImportListResponse,
   type ImportResponse,
   type RejectedFileResponse,
@@ -24,6 +29,7 @@ import { CurrentMember } from '@/platform/http/auth/current-member.decorator.js'
 import { CurrentWorkspace } from '@/platform/http/auth/current-workspace.decorator.js';
 import { RequirePermission } from '@/platform/http/auth/require-permission.decorator.js';
 import { ZodValidationPipe } from '@/platform/http/validation/zod-validation.pipe.js';
+import { ChangeFieldsCommand } from '@/modules/imports/application/command/change-fields/change-fields.command.js';
 import { DeleteIndexCommand } from '@/modules/imports/application/command/delete-index/delete-index.command.js';
 import { QueueIndexJobCommand } from '@/modules/imports/application/command/queue-index-job/queue-index-job.command.js';
 import { StartImportCommand } from '@/modules/imports/application/command/start-import/start-import.command.js';
@@ -79,6 +85,32 @@ export class ImportsController {
       new QueueIndexJobCommand(workspace.workspaceId, indexId, member.memberId, 'delete_records'),
     );
     return this.importResponse(workspace.workspaceId, indexId, id);
+  }
+
+  @Put('indexes/:indexId/fields')
+  @RequirePermission(Permission.IndexesManage)
+  @HttpCode(HttpStatus.ACCEPTED)
+  async changeFields(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @CurrentMember() member: AuthenticatedMember,
+    @Param('indexId', IndexIdPipe) indexId: string,
+    @Body(new ZodValidationPipe(ChangeFieldsRequest)) body: ChangeFieldsRequest,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<ChangeFieldsResponse> {
+    const job = await this.commandBus.execute(
+      new ChangeFieldsCommand(
+        workspace.workspaceId,
+        indexId,
+        member.memberId,
+        body.fieldsVersion,
+        body.fields,
+      ),
+    );
+    if (!job) {
+      response.status(HttpStatus.OK);
+      return { changed: false };
+    }
+    return this.importResponse(workspace.workspaceId, indexId, job.id);
   }
 
   @Delete('indexes/:indexId/fields')

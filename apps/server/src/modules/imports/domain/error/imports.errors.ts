@@ -71,3 +71,12 @@ export class RejectedFileUnavailableError extends AppError {
     super('This file is no longer available');
   }
 }
+
+export class IndexBusyError extends AppError {
+  readonly kind = 'conflict';
+  readonly code = 'index_busy';
+
+  constructor(message = 'Wait for the import to finish') {
+    super(message);
+  }
+}

@@ -1,10 +1,12 @@
+import type { FieldChange } from '@/modules/imports/domain/value-object/field-change.value-object.js';
 import { newId } from '@/shared/ids.js';
 import { ImportPolicy } from '@/modules/imports/domain/policy/import.policy.js';
 import type { Upload } from './upload.entity.js';
 
 export type ImportStatus = 'queued' | 'processing' | 'succeeded' | 'failed';
 export type ImportSource = 'file' | 'api';
-export type ImportKind = 'import' | 'delete_records' | 'start_over' | 'delete_index';
+export type ImportKind =
+  'import' | 'delete_records' | 'start_over' | 'delete_index' | 'change_fields';
 export type IndexJobKind = Exclude<ImportKind, 'import'>;
 export type RejectionGroup = { field: string | null; reason: string; count: number };
 
@@ -29,9 +31,18 @@ export type ImportProps = {
   failureReason: string | null;
   rejectedFileKey: string | null;
   previousRecordCount: number | null;
+  fieldChanges: FieldChange[];
+  clearedValues: Record<string, number>;
   createdAt: Date;
   startedAt: Date | null;
   finishedAt: Date | null;
+};
+
+export type RebuildBatch = {
+  total: number;
+  processed: number;
+  rewritten: number;
+  cleared: Readonly<Record<string, number>>;
 };
 
 export type ImportBatch = {
@@ -57,6 +68,15 @@ export class Import {
       createdByMemberId: memberId,
       createdAt: now,
     });
+  }
+
+  static forFieldChange(
+    changes: readonly FieldChange[],
+    input: { workspaceId: string; indexId: string; memberId: string; now: Date },
+  ): Import {
+    const job = Import.forIndex('change_fields', input);
+    job.props.fieldChanges = changes.map((change) => ({ ...change }));
+    return job;
   }
 
   static forIndex(
@@ -103,6 +123,8 @@ export class Import {
       failureReason: null,
       rejectedFileKey: null,
       previousRecordCount: null,
+      fieldChanges: [],
+      clearedValues: {},
       startedAt: null,
       finishedAt: null,
     });
@@ -113,6 +135,8 @@ export class Import {
       ...props,
       conversions: { ...props.conversions },
       rejections: props.rejections.map((group) => ({ ...group })),
+      fieldChanges: props.fieldChanges.map((change) => ({ ...change })),
+      clearedValues: { ...props.clearedValues },
     });
   }
 
@@ -200,6 +224,14 @@ export class Import {
     return this.props.previousRecordCount;
   }
 
+  get fieldChanges(): readonly FieldChange[] {
+    return this.props.fieldChanges;
+  }
+
+  get clearedValues(): Readonly<Record<string, number>> {
+    return this.props.clearedValues;
+  }
+
   get createdAt(): Date {
     return this.props.createdAt;
   }
@@ -226,6 +258,7 @@ export class Import {
       failureReason: null,
       rejectedFileKey: null,
       previousRecordCount: null,
+      clearedValues: {},
       startedAt: now,
       finishedAt: null,
     } satisfies Partial<ImportProps>);
@@ -249,6 +282,15 @@ export class Import {
       else if (this.props.rejections.length < ImportPolicy.MAX_REJECTION_GROUPS) {
         this.props.rejections.push({ field, reason, count: 1 });
       }
+    }
+  }
+
+  recordRebuild(batch: RebuildBatch): void {
+    this.props.previousRecordCount = batch.total;
+    this.props.receivedCount += batch.processed;
+    this.props.updatedCount += batch.rewritten;
+    for (const [field, count] of Object.entries(batch.cleared)) {
+      this.props.clearedValues[field] = (this.props.clearedValues[field] ?? 0) + count;
     }
   }
 

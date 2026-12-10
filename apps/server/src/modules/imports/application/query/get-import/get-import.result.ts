@@ -1,3 +1,4 @@
+import type { FieldChange } from '@/modules/imports/domain/value-object/field-change.value-object.js';
 import type {
   ImportKind,
   ImportSource,
@@ -28,6 +29,8 @@ export type ImportResult = {
   failureReason: string | null;
   hasRejectedFile: boolean;
   previousRecordCount: number | null;
+  fieldChanges: FieldChange[];
+  clearedValues: { field: string; count: number }[];
   createdAt: Date;
   startedAt: Date | null;
   finishedAt: Date | null;
@@ -35,6 +38,9 @@ export type ImportResult = {
 
 function progressOf(row: ImportEntity): number {
   if (row.status === 'succeeded') return 1;
+  if (row.kind === 'change_fields') {
+    return row.previousRecordCount ? Math.min(1, row.receivedCount / row.previousRecordCount) : 0;
+  }
   if (!row.upload || row.upload.sizeBytes === 0) return 0;
   return Math.min(1, row.bytesRead / row.upload.sizeBytes);
 }
@@ -63,6 +69,8 @@ export const ImportResultMapper = {
       failureReason: row.failureReason,
       hasRejectedFile: row.rejectedFileKey !== null,
       previousRecordCount: row.previousRecordCount,
+      fieldChanges: row.fieldChanges,
+      clearedValues: Object.entries(row.clearedValues).map(([field, count]) => ({ field, count })),
       createdAt: row.createdAt,
       startedAt: row.startedAt,
       finishedAt: row.finishedAt,

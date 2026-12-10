@@ -6,6 +6,7 @@ import { FILE_STORAGE, type FileStorage } from '@/platform/storage/file-storage.
 import { Import } from '@/modules/imports/domain/entity/import.entity.js';
 import { OutboxMessage } from '@/modules/imports/domain/entity/outbox-message.entity.js';
 import {
+  IndexBusyError,
   IndexNotFoundError,
   IndexNotReadyError,
   UploadIncompleteError,
@@ -45,6 +46,9 @@ export class StartImportHandler implements ICommandHandler<StartImportCommand> {
     if (index.status !== 'ready' && !command.fields) throw new IndexNotReadyError();
 
     return this.transactions.run(async () => {
+      if (await this.imports.hasUnfinished(index.id, { kind: 'change_fields' })) {
+        throw new IndexBusyError('Wait for the field changes to finish');
+      }
       if (command.fields) {
         await this.commandBus.execute(
           new DefineFieldsCommand(command.workspaceId, index.id, command.fields),
