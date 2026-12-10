@@ -40,14 +40,12 @@ vi.mock('../hooks/useImportFile', () => ({
   }),
 }));
 
-const openWithFile = async () => {
+const openWithFile = async (index = buildIndex()) => {
   const user = userEvent.setup();
   renderRoutes([
     {
       path: '/',
-      element: (
-        <ImportDataDialog workspaceId="ws_1" index={buildIndex()} isOpen onOpenChange={vi.fn()} />
-      ),
+      element: <ImportDataDialog workspaceId="ws_1" index={index} isOpen onOpenChange={vi.fn()} />,
     },
   ]);
   await user.click(screen.getByRole('button', { name: /Upload a file/ }));
@@ -64,6 +62,27 @@ beforeEach(() => {
 });
 
 describe('ImportDataDialog', () => {
+  it('leaves a field deleted before unticked, and adds it back when ticked', async () => {
+    mocks.fields = [
+      buildDetectedField({ name: 'id' }),
+      buildDetectedField({ name: 'price', type: 'number' }),
+      buildDetectedField({ name: 'Colour', type: 'category', examples: ['Red'] }),
+    ];
+    const user = await openWithFile(buildIndex({ deletedFieldNames: ['colour'] }));
+
+    screen.getByText('Deleted before');
+    const checkbox = screen.getByRole('checkbox', { name: /Colour/ });
+    expect(checkbox).toHaveProperty('checked', false);
+    await user.click(checkbox);
+    await user.click(screen.getByRole('button', { name: 'Start import' }));
+
+    expect(mocks.run.mock.calls[0]![0].fields).toContainEqual({
+      name: 'Colour',
+      type: 'category',
+      isPrimaryKey: false,
+    });
+  });
+
   it('adds the new fields of a file by default', async () => {
     mocks.fields = [
       buildDetectedField({ name: 'id' }),

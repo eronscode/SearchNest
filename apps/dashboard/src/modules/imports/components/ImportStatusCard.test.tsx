@@ -37,6 +37,47 @@ describe('ImportStatusCard', () => {
     expect(screen.queryByRole('link')).toBeNull();
   });
 
+  it('shows a field change while it waits and while it runs', () => {
+    const change = { kind: 'change_fields' as const, fileName: null };
+    const { unmount } = render([buildImport({ ...change, status: 'queued' })]);
+    expect(screen.getByText('Waiting to update fields')).toBeTruthy();
+    unmount();
+
+    render([buildImport({ ...change, status: 'processing', progress: 0.45 })]);
+    expect(screen.getByText('Updating fields, 45%')).toBeTruthy();
+    expect(screen.getByRole('progressbar')).toBeTruthy();
+  });
+
+  it('shows no progress while it only adds fields', () => {
+    render([
+      buildImport({
+        kind: 'change_fields',
+        fileName: null,
+        status: 'processing',
+        progress: 0,
+        fieldChanges: [{ change: 'add', name: 'fuel', type: 'category' }],
+      }),
+    ]);
+    expect(screen.getByText('Adding fields')).toBeTruthy();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+
+  it('shows a failed field change with its reason', () => {
+    render([
+      buildImport({
+        kind: 'change_fields',
+        fileName: null,
+        status: 'failed',
+        failureReason: 'Some records could not be rewritten, so nothing was changed',
+      }),
+    ]);
+    expect(screen.getByText('Updating fields failed')).toBeTruthy();
+    expect(
+      screen.getByText('Some records could not be rewritten, so nothing was changed'),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Dismiss' })).toBeTruthy();
+  });
+
   it('shows a failed import until it is dismissed', async () => {
     const failed = buildImport({ status: 'failed', failureReason: 'The file is empty' });
     const view = render([failed]);

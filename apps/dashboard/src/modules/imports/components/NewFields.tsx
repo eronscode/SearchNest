@@ -1,5 +1,6 @@
 import type { DetectedField, FieldType } from '@searchnest/fields';
 import { Trans, useTranslation } from 'react-i18next';
+import { Badge } from '@/components/Badge';
 import { FieldTypeSelect } from './FieldTypeSelect';
 
 export type NewFieldChoice = { add: boolean; type: FieldType };
@@ -7,12 +8,20 @@ export type NewFieldChoice = { add: boolean; type: FieldType };
 export type NewFieldsProps = {
   indexName: string;
   fields: readonly DetectedField[];
+  deletedNames?: ReadonlySet<string>;
   choices: Readonly<Record<string, NewFieldChoice>>;
   isDisabled?: boolean;
   onChange: (name: string, choice: NewFieldChoice) => void;
 };
 
-export const NewFields = ({ indexName, fields, choices, isDisabled, onChange }: NewFieldsProps) => {
+export const NewFields = ({
+  indexName,
+  fields,
+  deletedNames,
+  choices,
+  isDisabled,
+  onChange,
+}: NewFieldsProps) => {
   const { t } = useTranslation('imports');
 
   return (
@@ -44,7 +53,12 @@ export const NewFields = ({ indexName, fields, choices, isDisabled, onChange }: 
                   }
                 />
                 <span className="grid min-w-0">
-                  <code className="truncate font-mono text-[13px]">{field.name}</code>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <code className="truncate font-mono text-[13px]">{field.name}</code>
+                    {deletedNames?.has(field.name.toLowerCase()) && (
+                      <Badge>{t('new-fields.deleted-before')}</Badge>
+                    )}
+                  </span>
                   <span className="truncate text-xs text-fg-3">
                     {t('new-fields.values', { values: field.examples })}
                   </span>

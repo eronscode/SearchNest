@@ -5,11 +5,12 @@ import { cn } from '@/utils/cn';
 import { formatPercent } from '@/utils/format';
 import { useDismissedImports } from '../hooks/useDismissedImports';
 import { type Import, isActive } from '../types';
-import { importTitle } from '../utils';
+import { importTitle, onlyAddsFields } from '../utils';
 
 export type ImportStatusCardProps = { imports: readonly Import[] };
 
 const runningLabelKey = (item: Import) => {
+  if (onlyAddsFields(item)) return 'status-card.adding-fields';
   if (item.kind === 'import')
     return item.replace ? 'status-card.replacing' : 'status-card.importing';
   return `status-card.running.${item.kind}` as const;
@@ -31,6 +32,7 @@ export const ImportStatusCard = ({ imports }: ImportStatusCardProps) => {
 
   const waiting = queued.filter((item) => item !== current).length;
   const title = importTitle(current);
+  const isFieldChange = current.kind === 'change_fields';
 
   return (
     <section
@@ -51,9 +53,13 @@ export const ImportStatusCard = ({ imports }: ImportStatusCardProps) => {
           <div className="grid min-w-0 gap-0.5">
             <b className="font-medium">
               {current === failed
-                ? t('status-card.failed', { title })
+                ? isFieldChange
+                  ? t('status-card.failed-change-fields')
+                  : t('status-card.failed', { title })
                 : current.status === 'queued'
-                  ? t('status-card.queued', { title })
+                  ? isFieldChange
+                    ? t('status-card.queued-change-fields')
+                    : t('status-card.queued', { title })
                   : t(runningLabelKey(current), {
                       title,
                       progress: formatPercent(current.progress),
@@ -78,7 +84,7 @@ export const ImportStatusCard = ({ imports }: ImportStatusCardProps) => {
           </button>
         )}
       </div>
-      {current.status === 'processing' && (
+      {current.status === 'processing' && !onlyAddsFields(current) && (
         <ProgressBar share={current.progress} label={title} className="h-1" />
       )}
     </section>
