@@ -3,10 +3,154 @@
     "manage": "Indexes"
   },
   "description": {
-    "manage": "Each index is one searchable dataset with its own search page."
+    "manage": "Each index is one searchable dataset with its own Search page."
+  },
+  "actions": {
+    "new-index": "New index",
+    "create": "Create index",
+    "creating": "Creating…",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "more": "Index actions",
+    "rename": "Rename",
+    "delete-records": "Delete all records",
+    "start-over": "Start over",
+    "delete-index": "Delete index",
+    "deleting": "Deleting…",
+    "close": "Close"
   },
   "empty-state": {
     "title": "No indexes yet",
-    "description": "Creating indexes isn't available yet. It's the next part of SearchNest being built."
+    "description": "An index holds one kind of record, for example your cars. Create one, then add your data from a CSV or JSON file."
+  },
+  "errors": {
+    "load-list": "We couldn't load your indexes.",
+    "load-index": "We couldn't load this index.",
+    "not-found": "This index doesn't exist or was deleted."
+  },
+  "status": {
+    "setting-up": "Setting up"
+  },
+  "list": {
+    "records": "Records",
+    "none-yet": "None yet",
+    "next-step": "Next step",
+    "importing": "Importing, {{progress}}",
+    "queued": "Import queued",
+    "last-failed": "Last import failed",
+    "index": "Index",
+    "last-import": "Last import",
+    "no-imports": "No imports yet",
+    "loading": "Loading indexes"
+  },
+  "next-steps": {
+    "import-data": "Import data",
+    "search-page": "Set up the Search page"
+  },
+  "new-index": {
+    "title": "New index",
+    "name-label": "Index name",
+    "required": "Give the index a name."
+  },
+  "rename": {
+    "title": "Rename index",
+    "renamed": "Index renamed"
+  },
+  "header": {
+    "records_one": "{{formatted}} record",
+    "records_other": "{{formatted}} records"
+  },
+  "tabs": {
+    "label": "Index",
+    "data": "Data",
+    "search-page": "Search page",
+    "install": "Install",
+    "insights": "Insights",
+    "coming-soon": "Coming soon"
+  },
+  "checklist": {
+    "title": "Finish setting up",
+    "progress": "{{done}} of {{total}} done",
+    "import-data": {
+      "title": "Import data",
+      "description": "Upload a CSV or JSON file. You check its fields before anything is imported.",
+      "busy": "Importing",
+      "queued": "Queued"
+    },
+    "search-page": {
+      "title": "Set up the search page",
+      "description": "Choose what each result shows and which filters visitors get. Coming soon."
+    },
+    "install": {
+      "title": "Install on your site"
+    }
+  },
+  "field-types": {
+    "text": "Text",
+    "category": "Category",
+    "number": "Number",
+    "boolean": "Yes / No",
+    "date": "Date",
+    "link": "Link",
+    "image_link": "Image link"
+  },
+  "fields": {
+    "title": "Fields",
+    "id": "Primary key",
+    "summary_one": "{{count}} field. {{id}} is the primary key.",
+    "summary_other": "{{count}} fields. {{id}} is the primary key."
+  },
+  "danger": {
+    "delete-records": {
+      "title": "Delete all records in {{index}}?",
+      "description": "Every record is deleted. The fields, and later the search page and keys, stay. Imports already queued run first.",
+      "confirm": "Delete all records",
+      "done": "Deleting all records"
+    },
+    "start-over": {
+      "title": "Start {{index}} over?",
+      "description": "The records and the fields are deleted, and the index goes back to setting up. Imports already queued run first.",
+      "confirm": "Start over",
+      "done": "Starting over"
+    },
+    "delete-index": {
+      "title": "Delete {{index}}?",
+      "description": "The index disappears at once. Its records, imports and files are then deleted in the background. This can't be undone.",
+      "confirm": "Delete index",
+      "done": "{{index}} deleted"
+    }
+  },
+  "records": {
+    "title": "Records",
+    "description": "What's in this Index now. Search by any word or primary key.",
+    "search": "Search records",
+    "search-placeholder": "Search records…",
+    "submit": "Search",
+    "clear": "Clear search",
+    "range": "Showing {{from}}–{{to}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "first": "First page",
+    "loading": "Loading records",
+    "load-error": "The records couldn't be loaded.",
+    "empty": "No records yet. Import a file on the Data tab.",
+    "no-matches": "No records match \"{{search}}\".",
+    "record-title": "Record {{id}}",
+    "record-description": "Every field of this record.",
+    "empty-value": "Empty",
+    "yes": "Yes",
+    "no": "No",
+    "setting-up": "Import data first. Records appear here once the import finishes."
+  },
+  "data": {
+    "label": "Data",
+    "records": "Records",
+    "fields": "Fields",
+    "imports": "Imports"
+  },
+  "loading": {
+    "index": "Loading the Index",
+    "content": "Loading the content"
   }
 }
