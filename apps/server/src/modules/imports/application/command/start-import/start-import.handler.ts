@@ -37,6 +37,10 @@ export class StartImportHandler implements ICommandHandler<StartImportCommand> {
       new GetIndexQuery(command.workspaceId, command.indexId),
     );
     if (!index) throw new IndexNotFoundError();
+    const started = await this.imports.findByUploadId(command.uploadId);
+    if (started && started.workspaceId === command.workspaceId && started.indexId === index.id) {
+      return { id: started.id };
+    }
     if (index.status !== 'ready') throw new IndexNotReadyError();
 
     return this.transactions.run(async () => {
@@ -44,12 +48,16 @@ export class StartImportHandler implements ICommandHandler<StartImportCommand> {
         lock: true,
       });
       if (!upload || upload.indexId !== index.id) throw new UploadNotFoundError();
+      if (upload.usedAt) {
+        const started = await this.imports.findByUploadId(upload.id);
+        if (started) return { id: started.id };
+      }
       const stored = await this.storage.stat(upload.storageKey);
       if (!stored || stored.sizeBytes !== upload.sizeBytes) throw new UploadIncompleteError();
 
       const now = new Date();
       upload.use(now);
-      const item = Import.fromUpload(upload, command.memberId, now);
+      const item = Import.fromUpload(upload, command.memberId, now, command.replace);
       await this.uploads.save(upload);
       await this.imports.insert(item);
       await this.outbox.add(OutboxMessage.importQueued(index.id, item.id));
