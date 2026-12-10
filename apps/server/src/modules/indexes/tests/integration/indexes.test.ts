@@ -1,9 +1,7 @@
-import type { Client } from '@opensearch-project/opensearch';
 import type { Redis } from 'ioredis';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { REDIS } from '@/platform/cache/redis.js';
-import { OPENSEARCH } from '@/platform/opensearch/opensearch.module.js';
 import {
   resetAccounts,
   resetIndexesAndImports,
@@ -13,7 +11,7 @@ import {
 import { type SignedInOwner, signInOwnerWithWorkspace } from '@test/setup/members.js';
 
 const CAR_FIELDS = [
-  { name: 'id', type: 'text', isId: true },
+  { name: 'id', type: 'text', isPrimaryKey: true },
   { name: 'make', type: 'category' },
   { name: 'price', type: 'number' },
   { name: 'automatic', type: 'boolean' },
@@ -100,7 +98,7 @@ describe('creating an index', () => {
 });
 
 describe('confirming fields', () => {
-  it('saves the fields, creates the search index and marks the index ready', async () => {
+  it('saves the fields and marks the index ready', async () => {
     const { body } = await createIndex();
 
     const confirmed = await http()
@@ -112,22 +110,11 @@ describe('confirming fields', () => {
     expect(confirmed.body).toMatchObject({
       status: 'ready',
       fields: [
-        { name: 'id', type: 'text', isId: true },
-        { name: 'make', type: 'category', isId: false },
-        { name: 'price', type: 'number', isId: false },
-        { name: 'automatic', type: 'boolean', isId: false },
+        { name: 'id', type: 'text', isPrimaryKey: true },
+        { name: 'make', type: 'category', isPrimaryKey: false },
+        { name: 'price', type: 'number', isPrimaryKey: false },
+        { name: 'automatic', type: 'boolean', isPrimaryKey: false },
       ],
-    });
-    const mappings = await api.app
-      .get<Client>(OPENSEARCH)
-      .indices.getMapping({ index: `searchnest-test-records-${body.id}` });
-    expect(Object.values(mappings.body)[0]?.mappings).toMatchObject({
-      dynamic: 'false',
-      properties: {
-        make: { type: 'keyword' },
-        price: { type: 'double' },
-        automatic: { type: 'boolean' },
-      },
     });
   });
 
@@ -149,7 +136,7 @@ describe('confirming fields', () => {
     expect(response.body.errors).toEqual([
       { pointer: '#/fields/1/name', detail: 'Another field has this name' },
       { pointer: '#/fields/2/name', detail: 'A field name cannot start with _' },
-      { pointer: '#/fields', detail: 'Choose exactly one ID field' },
+      { pointer: '#/fields', detail: 'Choose exactly one primary key' },
     ]);
   });
 

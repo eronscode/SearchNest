@@ -5,6 +5,9 @@ import { OutboxRelayJob } from './api/jobs/outbox-relay.job.js';
 import { WritesConsumer } from './api/jobs/writes.consumer.js';
 import { CreateUploadHandler } from './application/command/create-upload/create-upload.handler.js';
 import { ProcessImportHandler } from './application/command/process-import/process-import.handler.js';
+import { DeleteIndexHandler } from './application/command/delete-index/delete-index.handler.js';
+import { QueueIndexJobHandler } from './application/command/queue-index-job/queue-index-job.handler.js';
+import { RunIndexJobHandler } from './application/command/run-index-job/run-index-job.handler.js';
 import { StartImportHandler } from './application/command/start-import/start-import.handler.js';
 import { GetImportHandler } from './application/query/get-import/get-import.handler.js';
 import { GetRejectedFileHandler } from './application/query/get-rejected-file/get-rejected-file.handler.js';
@@ -31,6 +34,9 @@ import { RecordReaders } from './infrastructure/parsing/record-readers.js';
     CreateUploadHandler,
     StartImportHandler,
     ProcessImportHandler,
+    RunIndexJobHandler,
+    QueueIndexJobHandler,
+    DeleteIndexHandler,
     ListImportsHandler,
     GetImportHandler,
     ListLatestImportsHandler,

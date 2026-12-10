@@ -13,6 +13,7 @@ const unavailableStorage = (): FileStorage => {
     stat: fail,
     read: fail,
     write: fail,
+    deletePrefix: fail,
   };
 };
 

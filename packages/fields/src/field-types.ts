@@ -10,6 +10,6 @@ export const FIELD_TYPES = [
 
 export type FieldType = (typeof FIELD_TYPES)[number];
 
-export const ID_FIELD_TYPES: readonly FieldType[] = ['text', 'number'];
+export const PRIMARY_KEY_TYPES: readonly FieldType[] = ['text', 'number'];
 
 export const MAX_FIELDS = 200;

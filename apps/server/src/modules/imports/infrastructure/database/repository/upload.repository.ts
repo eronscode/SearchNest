@@ -30,4 +30,8 @@ export class UploadRepositoryImpl implements UploadRepository {
       .manager()
       .update(UploadEntity, { id: upload.id }, UploadMapper.toPersistence(upload));
   }
+
+  async deleteForIndex(indexId: string): Promise<void> {
+    await this.transactions.manager().delete(UploadEntity, { indexId });
+  }
 }

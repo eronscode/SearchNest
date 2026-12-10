@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { IsNull } from 'typeorm';
 import { Transactions } from '@/platform/database/transactions.js';
 import type { Index } from '@/modules/indexes/domain/entity/index.entity.js';
 import type { IndexRepository } from '@/modules/indexes/domain/repository/index.repository.interface.js';
@@ -17,10 +18,10 @@ export class IndexRepositoryImpl implements IndexRepository {
   async findById(
     workspaceId: string,
     id: string,
-    options: { lock?: boolean } = {},
+    options: { lock?: boolean; includeHidden?: boolean } = {},
   ): Promise<Index | undefined> {
     const row = await this.manager.findOne(IndexEntity, {
-      where: { id, workspaceId },
+      where: { id, workspaceId, ...(!options.includeHidden && { deletedAt: IsNull() }) },
       ...(options.lock && { lock: { mode: 'pessimistic_write' as const } }),
     });
     if (!row) return undefined;
@@ -32,7 +33,8 @@ export class IndexRepositoryImpl implements IndexRepository {
     const query = this.manager
       .createQueryBuilder(IndexEntity, 'index')
       .where('index.workspace_id = :workspaceId', { workspaceId })
-      .andWhere('lower(index.name) = lower(:name)', { name });
+      .andWhere('lower(index.name) = lower(:name)', { name })
+      .andWhere('index.deleted_at IS NULL');
     if (exceptId) query.andWhere('index.id <> :exceptId', { exceptId });
     return query.getExists();
   }
@@ -47,6 +49,11 @@ export class IndexRepositoryImpl implements IndexRepository {
 
   async saveFields(index: Index): Promise<void> {
     await this.manager.delete(FieldEntity, { indexId: index.id });
+    if (index.fields.length === 0) return;
     await this.manager.insert(FieldEntity, IndexMapper.fieldsToPersistence(index));
+  }
+
+  async delete(index: Index): Promise<void> {
+    await this.manager.delete(IndexEntity, { id: index.id });
   }
 }

@@ -25,13 +25,13 @@ describe('RejectedFiles', () => {
       UploadFormat.restore('json'),
       [],
     );
-    await file.add({ rowNumber: 1, reason: 'Has no ID', raw: { name: 'Golf' } });
-    await file.add({ rowNumber: 3, reason: 'Has no ID', raw: { name: 'Polo' } });
+    await file.add({ rowNumber: 1, reason: 'Has no primary key', raw: { name: 'Golf' } });
+    await file.add({ rowNumber: 3, reason: 'Has no primary key', raw: { name: 'Polo' } });
     await file.close();
 
     expect(JSON.parse(storage.text('rejected/a.json')!)).toEqual([
-      { name: 'Golf', _row: 1, _reason: 'Has no ID' },
-      { name: 'Polo', _row: 3, _reason: 'Has no ID' },
+      { name: 'Golf', _row: 1, _reason: 'Has no primary key' },
+      { name: 'Polo', _row: 3, _reason: 'Has no primary key' },
     ]);
   });
 });

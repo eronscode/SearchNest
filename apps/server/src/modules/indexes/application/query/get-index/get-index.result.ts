@@ -2,7 +2,7 @@ import type { FieldType } from '@searchnest/fields';
 import type { FieldEntity } from '@/modules/indexes/infrastructure/database/entity/field.entity.js';
 import type { IndexEntity } from '@/modules/indexes/infrastructure/database/entity/index.entity.js';
 
-export type FieldResult = { name: string; type: FieldType; isId: boolean };
+export type FieldResult = { name: string; type: FieldType; isPrimaryKey: boolean };
 
 export type IndexResult = {
   id: string;
@@ -27,7 +27,11 @@ export const IndexResultMapper = {
       createdAt: row.createdAt,
       fields: [...fields]
         .sort((a, b) => a.position - b.position)
-        .map((field) => ({ name: field.name, type: field.type as FieldType, isId: field.isId })),
+        .map((field) => ({
+          name: field.name,
+          type: field.type as FieldType,
+          isPrimaryKey: field.isPrimaryKey,
+        })),
     };
   },
 };

@@ -14,6 +14,7 @@ export const IndexMapper = {
       searchIndexName: row.searchIndexName,
       createdByMemberId: row.createdByMemberId,
       recordsUpdatedAt: row.recordsUpdatedAt,
+      deletedAt: row.deletedAt,
       fields: [...fields]
         .sort((a, b) => a.position - b.position)
         .map((field) =>
@@ -21,7 +22,7 @@ export const IndexMapper = {
             id: field.id,
             name: field.name,
             type: field.type as FieldType,
-            isId: field.isId,
+            isPrimaryKey: field.isPrimaryKey,
             position: field.position,
           }),
         ),
@@ -37,6 +38,7 @@ export const IndexMapper = {
       searchIndexName: index.searchIndexName,
       createdByMemberId: index.createdByMemberId,
       recordsUpdatedAt: index.recordsUpdatedAt,
+      deletedAt: index.deletedAt,
     };
   },
 
@@ -46,7 +48,7 @@ export const IndexMapper = {
       indexId: index.id,
       name: field.name,
       type: field.type,
-      isId: field.isId,
+      isPrimaryKey: field.isPrimaryKey,
       position: field.position,
     }));
   },

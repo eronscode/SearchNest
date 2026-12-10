@@ -1,5 +1,5 @@
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { DataSource } from 'typeorm';
+import { DataSource, IsNull } from 'typeorm';
 import { isId } from '@/shared/ids.js';
 import { FieldEntity } from '@/modules/indexes/infrastructure/database/entity/field.entity.js';
 import { IndexEntity } from '@/modules/indexes/infrastructure/database/entity/index.entity.js';
@@ -16,7 +16,11 @@ export class GetIndexHandler implements IQueryHandler<GetIndexQuery> {
 
   async execute({ workspaceId, indexId }: GetIndexQuery): Promise<IndexResult | undefined> {
     if (!isId(indexId)) return undefined;
-    const row = await this.dataSource.manager.findOneBy(IndexEntity, { id: indexId, workspaceId });
+    const row = await this.dataSource.manager.findOneBy(IndexEntity, {
+      id: indexId,
+      workspaceId,
+      deletedAt: IsNull(),
+    });
     if (!row) return undefined;
     const fields = await this.dataSource.manager.findBy(FieldEntity, { indexId });
     const counts = await this.searchIndexes.recordCounts(

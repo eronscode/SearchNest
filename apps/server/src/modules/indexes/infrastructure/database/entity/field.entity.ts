@@ -11,7 +11,7 @@ import { IndexEntity } from './index.entity.js';
 
 @Entity({ schema: 'indexes', name: 'fields' })
 @Index(['indexId', 'name'], { unique: true })
-@Index(['indexId'], { unique: true, where: '"is_id"' })
+@Index(['indexId'], { unique: true, where: '"is_primary_key"' })
 export class FieldEntity {
   @PrimaryColumn('uuid')
   id!: string;
@@ -26,7 +26,7 @@ export class FieldEntity {
   type!: string;
 
   @Column({ type: 'boolean', default: false })
-  isId!: boolean;
+  isPrimaryKey!: boolean;
 
   @Column({ type: 'integer' })
   position!: number;

@@ -5,11 +5,11 @@ export type FieldProps = {
   id: string;
   name: string;
   type: FieldType;
-  isId: boolean;
+  isPrimaryKey: boolean;
   position: number;
 };
 
-export type FieldDefinition = Pick<FieldProps, 'name' | 'type' | 'isId'>;
+export type FieldDefinition = Pick<FieldProps, 'name' | 'type' | 'isPrimaryKey'>;
 
 export class Field {
   private constructor(private readonly props: FieldProps) {}
@@ -34,8 +34,8 @@ export class Field {
     return this.props.type;
   }
 
-  get isId(): boolean {
-    return this.props.isId;
+  get isPrimaryKey(): boolean {
+    return this.props.isPrimaryKey;
   }
 
   get position(): number {

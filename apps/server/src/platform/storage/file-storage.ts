@@ -22,6 +22,7 @@ export interface FileStorage {
   stat(key: string): Promise<{ sizeBytes: number } | undefined>;
   read(key: string): Promise<Readable>;
   write(key: string, body: Readable, contentType: string): Promise<void>;
+  deletePrefix(prefix: string): Promise<void>;
 }
 
 export const FILE_STORAGE = Symbol('FILE_STORAGE');

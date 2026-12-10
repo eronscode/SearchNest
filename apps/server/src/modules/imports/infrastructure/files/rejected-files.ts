@@ -84,7 +84,11 @@ export class RejectedFiles {
     importId: string;
     format: UploadFormat;
   }): string {
-    return `rejected/${input.workspaceId}/${input.indexId}/${input.importId}${input.format.extension}`;
+    return `${this.folderFor(input.workspaceId, input.indexId)}${input.importId}${input.format.extension}`;
+  }
+
+  folderFor(workspaceId: string, indexId: string): string {
+    return `rejected/${workspaceId}/${indexId}/`;
   }
 
   downloadName(uploadedFileName: string | null, key: string): string {

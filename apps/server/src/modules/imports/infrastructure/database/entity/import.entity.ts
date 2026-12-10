@@ -5,6 +5,7 @@ import type { UploadEntity } from './upload.entity.js';
 @Entity({ schema: 'imports', name: 'imports' })
 @Index(['indexId', 'createdAt'])
 @Index(['workspaceId', 'createdAt'])
+@Index(['uploadId'], { unique: true, where: '"upload_id" IS NOT NULL' })
 export class ImportEntity {
   @PrimaryColumn('uuid')
   id!: string;
@@ -15,8 +16,14 @@ export class ImportEntity {
   @Column({ type: 'uuid' })
   indexId!: string;
 
-  @Column({ type: 'text' })
-  source!: string;
+  @Column({ type: 'text', default: 'import' })
+  kind!: string;
+
+  @Column({ type: 'text', nullable: true })
+  source!: string | null;
+
+  @Column({ type: 'boolean', default: false })
+  replace!: boolean;
 
   @Column({ type: 'text' })
   status!: string;
@@ -60,6 +67,9 @@ export class ImportEntity {
 
   @Column({ type: 'text', nullable: true })
   rejectedFileKey!: string | null;
+
+  @Column({ type: 'integer', nullable: true })
+  previousRecordCount!: number | null;
 
   @Column({ type: 'timestamptz' })
   createdAt!: Date;

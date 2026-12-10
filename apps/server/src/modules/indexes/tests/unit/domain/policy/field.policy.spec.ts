@@ -5,8 +5,8 @@ describe('FieldPolicy', () => {
   it('accepts one ID field of type text or number', () => {
     expect(
       FieldPolicy.problems([
-        { name: 'sku', type: 'number', isId: true },
-        { name: 'name', type: 'text', isId: false },
+        { name: 'sku', type: 'number', isPrimaryKey: true },
+        { name: 'name', type: 'text', isPrimaryKey: false },
       ]),
     ).toEqual([]);
   });
@@ -17,15 +17,15 @@ describe('FieldPolicy', () => {
     ]);
     expect(
       FieldPolicy.problems([
-        { name: 'a', type: 'text', isId: true },
-        { name: 'b', type: 'text', isId: true },
+        { name: 'a', type: 'text', isPrimaryKey: true },
+        { name: 'b', type: 'text', isPrimaryKey: true },
       ]),
-    ).toEqual([{ pointer: '#/fields', detail: 'Choose exactly one ID field' }]);
+    ).toEqual([{ pointer: '#/fields', detail: 'Choose exactly one primary key' }]);
   });
 
   it('refuses an ID field that is not text or a number', () => {
-    expect(FieldPolicy.problems([{ name: 'added', type: 'date', isId: true }])).toEqual([
-      { pointer: '#/fields/0/type', detail: 'The ID field must be text or a number' },
+    expect(FieldPolicy.problems([{ name: 'added', type: 'date', isPrimaryKey: true }])).toEqual([
+      { pointer: '#/fields/0/type', detail: 'The primary key must be text or a number' },
     ]);
   });
 });

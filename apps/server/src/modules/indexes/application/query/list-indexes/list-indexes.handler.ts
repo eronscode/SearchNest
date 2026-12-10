@@ -1,5 +1,5 @@
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { DataSource, In } from 'typeorm';
+import { DataSource, In, IsNull } from 'typeorm';
 import { FieldEntity } from '@/modules/indexes/infrastructure/database/entity/field.entity.js';
 import { IndexEntity } from '@/modules/indexes/infrastructure/database/entity/index.entity.js';
 import { SearchIndexes } from '@/modules/indexes/infrastructure/search/search-indexes.js';
@@ -18,7 +18,7 @@ export class ListIndexesHandler implements IQueryHandler<ListIndexesQuery> {
 
   async execute({ workspaceId }: ListIndexesQuery): Promise<IndexResult[]> {
     const rows = await this.dataSource.manager.find(IndexEntity, {
-      where: { workspaceId },
+      where: { workspaceId, deletedAt: IsNull() },
       order: { createdAt: 'ASC' },
     });
     if (rows.length === 0) return [];

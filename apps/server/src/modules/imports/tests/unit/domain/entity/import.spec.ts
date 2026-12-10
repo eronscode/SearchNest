@@ -51,8 +51,23 @@ describe('Import', () => {
     expect(item.start(now)).toBe(true);
     expect(item.receivedCount).toBe(0);
 
-    item.succeed(now, null);
+    item.succeed(now);
     expect(item.start(now)).toBe(false);
     expect(item.status).toBe('succeeded');
+  });
+
+  it('queues a job for the whole index, with no file', () => {
+    const job = Import.forIndex('delete_records', {
+      workspaceId: 'workspace-1',
+      indexId: 'index-1',
+      memberId: 'member-1',
+      now,
+    });
+    expect(job).toMatchObject({ kind: 'delete_records', source: null, uploadId: null });
+    expect(job.status).toBe('queued');
+
+    job.start(now);
+    job.succeed(now, { previousRecordCount: 12 });
+    expect(job.previousRecordCount).toBe(12);
   });
 });

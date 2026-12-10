@@ -39,7 +39,7 @@ export class Upload {
       id,
       workspaceId: input.workspaceId,
       indexId: input.indexId,
-      storageKey: `uploads/${input.workspaceId}/${input.indexId}/${id}${format.extension}`,
+      storageKey: `${Upload.folder(input.workspaceId, input.indexId)}${id}${format.extension}`,
       fileName: input.fileName,
       format,
       sizeBytes: input.sizeBytes,
@@ -47,6 +47,10 @@ export class Upload {
       usedAt: null,
       createdByMemberId: input.createdByMemberId,
     });
+  }
+
+  static folder(workspaceId: string, indexId: string): string {
+    return `uploads/${workspaceId}/${indexId}/`;
   }
 
   static restore(props: UploadProps): Upload {

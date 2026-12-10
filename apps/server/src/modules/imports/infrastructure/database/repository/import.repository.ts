@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Not } from 'typeorm';
 import { Transactions } from '@/platform/database/transactions.js';
 import type { Import } from '@/modules/imports/domain/entity/import.entity.js';
 import type { ImportRepository } from '@/modules/imports/domain/repository/import.repository.interface.js';
@@ -17,6 +18,11 @@ export class ImportRepositoryImpl implements ImportRepository {
     return row ? ImportMapper.toDomain(row) : undefined;
   }
 
+  async findByUploadId(uploadId: string): Promise<Import | undefined> {
+    const row = await this.transactions.manager().findOne(ImportEntity, { where: { uploadId } });
+    return row ? ImportMapper.toDomain(row) : undefined;
+  }
+
   async insert(item: Import): Promise<void> {
     await this.transactions.manager().insert(ImportEntity, ImportMapper.toPersistence(item));
   }
@@ -25,5 +31,11 @@ export class ImportRepositoryImpl implements ImportRepository {
     await this.transactions
       .manager()
       .update(ImportEntity, { id: item.id }, ImportMapper.toPersistence(item));
+  }
+
+  async deleteForIndex(indexId: string, options: { except?: string } = {}): Promise<void> {
+    await this.transactions
+      .manager()
+      .delete(ImportEntity, { indexId, ...(options.except && { id: Not(options.except) }) });
   }
 }

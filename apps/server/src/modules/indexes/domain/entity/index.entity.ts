@@ -17,6 +17,7 @@ export type IndexProps = {
   fields: Field[];
   createdByMemberId: string | null;
   recordsUpdatedAt: Date | null;
+  deletedAt: Date | null;
 };
 
 export class Index {
@@ -38,6 +39,7 @@ export class Index {
       fields: [],
       createdByMemberId: input.createdByMemberId,
       recordsUpdatedAt: null,
+      deletedAt: null,
     });
   }
 
@@ -81,6 +83,14 @@ export class Index {
     return this.props.recordsUpdatedAt;
   }
 
+  get deletedAt(): Date | null {
+    return this.props.deletedAt;
+  }
+
+  storageName(jobId: string): string {
+    return `${this.props.searchIndexName}-${jobId}`;
+  }
+
   rename(name: string): void {
     this.props.name = name;
   }
@@ -97,5 +107,15 @@ export class Index {
 
   recordsWritten(at: Date): void {
     this.props.recordsUpdatedAt = at;
+  }
+
+  startOver(): void {
+    this.props.fields = [];
+    this.props.status = 'setting_up';
+    this.props.recordsUpdatedAt = null;
+  }
+
+  hide(at: Date): void {
+    this.props.deletedAt ??= at;
   }
 }

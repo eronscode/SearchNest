@@ -6,6 +6,7 @@ export class StartImportCommand extends Command<{ id: string }> {
     readonly indexId: string,
     readonly memberId: string,
     readonly uploadId: string,
+    readonly replace = false,
   ) {
     super();
   }

@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Permission } from '@searchnest/authorization';
 import {
@@ -14,6 +24,8 @@ import { CurrentMember } from '@/platform/http/auth/current-member.decorator.js'
 import { CurrentWorkspace } from '@/platform/http/auth/current-workspace.decorator.js';
 import { RequirePermission } from '@/platform/http/auth/require-permission.decorator.js';
 import { ZodValidationPipe } from '@/platform/http/validation/zod-validation.pipe.js';
+import { DeleteIndexCommand } from '@/modules/imports/application/command/delete-index/delete-index.command.js';
+import { QueueIndexJobCommand } from '@/modules/imports/application/command/queue-index-job/queue-index-job.command.js';
 import { StartImportCommand } from '@/modules/imports/application/command/start-import/start-import.command.js';
 import { GetImportQuery } from '@/modules/imports/application/query/get-import/get-import.query.js';
 import { GetRejectedFileQuery } from '@/modules/imports/application/query/get-rejected-file/get-rejected-file.query.js';
@@ -43,13 +55,56 @@ export class ImportsController {
     @Body(new ZodValidationPipe(StartImportRequest)) body: StartImportRequest,
   ): Promise<ImportResponse> {
     const { id } = await this.commandBus.execute(
-      new StartImportCommand(workspace.workspaceId, indexId, member.memberId, body.uploadId),
+      new StartImportCommand(
+        workspace.workspaceId,
+        indexId,
+        member.memberId,
+        body.uploadId,
+        body.replace,
+      ),
     );
-    const item = await this.queryBus.execute(
-      new GetImportQuery(workspace.workspaceId, indexId, id),
+    return this.importResponse(workspace.workspaceId, indexId, id);
+  }
+
+  @Delete('indexes/:indexId/records')
+  @RequirePermission(Permission.IndexesManage)
+  @HttpCode(HttpStatus.ACCEPTED)
+  async deleteRecords(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @CurrentMember() member: AuthenticatedMember,
+    @Param('indexId', IndexIdPipe) indexId: string,
+  ): Promise<ImportResponse> {
+    const { id } = await this.commandBus.execute(
+      new QueueIndexJobCommand(workspace.workspaceId, indexId, member.memberId, 'delete_records'),
     );
-    if (!item) throw new ImportNotFoundError();
-    return ImportResponseMapper.toResponse(item);
+    return this.importResponse(workspace.workspaceId, indexId, id);
+  }
+
+  @Delete('indexes/:indexId/fields')
+  @RequirePermission(Permission.IndexesManage)
+  @HttpCode(HttpStatus.ACCEPTED)
+  async startOver(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @CurrentMember() member: AuthenticatedMember,
+    @Param('indexId', IndexIdPipe) indexId: string,
+  ): Promise<ImportResponse> {
+    const { id } = await this.commandBus.execute(
+      new QueueIndexJobCommand(workspace.workspaceId, indexId, member.memberId, 'start_over'),
+    );
+    return this.importResponse(workspace.workspaceId, indexId, id);
+  }
+
+  @Delete('indexes/:indexId')
+  @RequirePermission(Permission.IndexesManage)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async deleteIndex(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @CurrentMember() member: AuthenticatedMember,
+    @Param('indexId', IndexIdPipe) indexId: string,
+  ): Promise<void> {
+    await this.commandBus.execute(
+      new DeleteIndexCommand(workspace.workspaceId, indexId, member.memberId),
+    );
   }
 
   @Get('indexes/:indexId/imports')
@@ -109,5 +164,15 @@ export class ImportsController {
   async latest(@CurrentWorkspace() workspace: WorkspaceContext): Promise<ImportListResponse> {
     const items = await this.queryBus.execute(new ListLatestImportsQuery(workspace.workspaceId));
     return ImportResponseMapper.toListResponse(items);
+  }
+
+  private async importResponse(
+    workspaceId: string,
+    indexId: string,
+    importId: string,
+  ): Promise<ImportResponse> {
+    const item = await this.queryBus.execute(new GetImportQuery(workspaceId, indexId, importId));
+    if (!item) throw new ImportNotFoundError();
+    return ImportResponseMapper.toResponse(item);
   }
 }

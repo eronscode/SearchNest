@@ -15,6 +15,7 @@ export class ListLatestImportsHandler implements IQueryHandler<ListLatestImports
     const rows = await ImportRows.withUpload(this.dataSource.manager)
       .distinctOn(['import.index_id'])
       .where('import.workspace_id = :workspaceId', { workspaceId })
+      .andWhere("import.kind = 'import'")
       .orderBy('import.index_id')
       .addOrderBy('import.created_at', 'DESC')
       .getMany();
