@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { IndexesController } from './api/http/controller/indexes.controller.js';
-import { ConfirmFieldsHandler } from './application/command/confirm-fields/confirm-fields.handler.js';
+import { DefineFieldsHandler } from './application/command/define-fields/define-fields.handler.js';
 import { PrepareStorageHandler } from './application/command/prepare-storage/prepare-storage.handler.js';
 import { CreateIndexHandler } from './application/command/create-index/create-index.handler.js';
 import { RenameIndexHandler } from './application/command/rename-index/rename-index.handler.js';
@@ -26,7 +26,7 @@ import { INDEX_REPOSITORY } from './indexes.tokens.js';
   providers: [
     CreateIndexHandler,
     RenameIndexHandler,
-    ConfirmFieldsHandler,
+    DefineFieldsHandler,
     PrepareStorageHandler,
     WriteRecordsHandler,
     PrepareReplacementHandler,

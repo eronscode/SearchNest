@@ -7,13 +7,11 @@ import {
   Param,
   Patch,
   Post,
-  Put,
   Query,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Permission } from '@searchnest/authorization';
 import {
-  ConfirmFieldsRequest,
   CreateIndexRequest,
   type IndexListResponse,
   type IndexResponse,
@@ -26,7 +24,6 @@ import { CurrentMember } from '@/platform/http/auth/current-member.decorator.js'
 import { CurrentWorkspace } from '@/platform/http/auth/current-workspace.decorator.js';
 import { RequirePermission } from '@/platform/http/auth/require-permission.decorator.js';
 import { ZodValidationPipe } from '@/platform/http/validation/zod-validation.pipe.js';
-import { ConfirmFieldsCommand } from '@/modules/indexes/application/command/confirm-fields/confirm-fields.command.js';
 import { CreateIndexCommand } from '@/modules/indexes/application/command/create-index/create-index.command.js';
 import { RenameIndexCommand } from '@/modules/indexes/application/command/rename-index/rename-index.command.js';
 import { GetIndexQuery } from '@/modules/indexes/application/query/get-index/get-index.query.js';
@@ -101,20 +98,5 @@ export class IndexesController {
     await this.commandBus.execute(
       new RenameIndexCommand(workspace.workspaceId, indexId, body.name),
     );
-  }
-
-  @Put(':indexId/fields')
-  @RequirePermission(Permission.IndexesManage)
-  async confirmFields(
-    @CurrentWorkspace() workspace: WorkspaceContext,
-    @Param('indexId', IndexIdPipe) indexId: string,
-    @Body(new ZodValidationPipe(ConfirmFieldsRequest)) body: ConfirmFieldsRequest,
-  ): Promise<IndexResponse> {
-    await this.commandBus.execute(
-      new ConfirmFieldsCommand(workspace.workspaceId, indexId, body.fields),
-    );
-    const index = await this.queryBus.execute(new GetIndexQuery(workspace.workspaceId, indexId));
-    if (!index) throw new IndexNotFoundError();
-    return IndexResponseMapper.toResponse(index);
   }
 }

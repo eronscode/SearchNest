@@ -1,6 +1,6 @@
 import { newId } from '@/shared/ids.js';
 import {
-  FieldsAlreadyConfirmedError,
+  FieldTypeChangedError,
   InvalidFieldsError,
 } from '@/modules/indexes/domain/error/indexes.errors.js';
 import { FieldPolicy } from '@/modules/indexes/domain/policy/field.policy.js';
@@ -95,14 +95,35 @@ export class Index {
     this.props.name = name;
   }
 
-  confirmFields(definitions: readonly FieldDefinition[]): void {
-    if (this.isReady) throw new FieldsAlreadyConfirmedError();
-    const problems = FieldPolicy.problems(definitions);
+  defineFields(definitions: readonly FieldDefinition[]): boolean {
+    if (!this.isReady) {
+      const problems = FieldPolicy.problems(definitions);
+      if (problems.length > 0) throw new InvalidFieldsError(problems);
+      this.props.fields = definitions.map((definition, position) =>
+        Field.define(definition, position),
+      );
+      this.props.status = 'ready';
+      return true;
+    }
+
+    for (const definition of definitions) {
+      const existing = this.fieldNamed(definition.name);
+      if (existing && existing.type !== definition.type) {
+        throw new FieldTypeChangedError(definition.name);
+      }
+    }
+    const problems = FieldPolicy.additionProblems(this.props.fields, definitions);
     if (problems.length > 0) throw new InvalidFieldsError(problems);
-    this.props.fields = definitions.map((definition, position) =>
-      Field.define(definition, position),
-    );
-    this.props.status = 'ready';
+    const added = definitions.filter((definition) => !this.fieldNamed(definition.name));
+    added.forEach((definition) => {
+      this.props.fields.push(Field.define(definition, this.props.fields.length));
+    });
+    return added.length > 0;
+  }
+
+  private fieldNamed(name: string): Field | undefined {
+    const key = name.toLowerCase();
+    return this.props.fields.find((field) => field.name.toLowerCase() === key);
   }
 
   recordsWritten(at: Date): void {
