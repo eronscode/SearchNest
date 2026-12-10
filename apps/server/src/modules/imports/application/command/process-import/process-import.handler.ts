@@ -1,6 +1,13 @@
 import { Inject, Logger } from '@nestjs/common';
 import { CommandBus, CommandHandler, type ICommandHandler, QueryBus } from '@nestjs/cqrs';
-import { GetIndexQuery, WriteRecordsCommand } from '@/modules/indexes/index.js';
+import {
+  CompleteReplacementCommand,
+  DiscardReplacementCommand,
+  GetIndexQuery,
+  PrepareReplacementCommand,
+  PrepareStorageCommand,
+  WriteRecordsCommand,
+} from '@/modules/indexes/index.js';
 import { Transactions } from '@/platform/database/transactions.js';
 import { FILE_STORAGE, type FileStorage } from '@/platform/storage/file-storage.js';
 import type { Import } from '@/modules/imports/domain/entity/import.entity.js';
@@ -25,6 +32,7 @@ import {
   REJECTED_RECORD_REPOSITORY,
   UPLOAD_REPOSITORY,
 } from '@/modules/imports/imports.tokens.js';
+import { RunIndexJobCommand } from '@/modules/imports/application/command/run-index-job/run-index-job.command.js';
 import { ProcessImportCommand } from './process-import.command.js';
 
 type Rejection = {
@@ -64,6 +72,10 @@ export class ProcessImportHandler implements ICommandHandler<ProcessImportComman
   async execute({ importId, options }: ProcessImportCommand): Promise<void> {
     const item = await this.start(importId);
     if (!item) return;
+    if (item.kind !== 'import') {
+      await this.commandBus.execute(new RunIndexJobCommand(item.id, options));
+      return;
+    }
 
     let run: Run | undefined;
     try {
@@ -71,23 +83,42 @@ export class ProcessImportHandler implements ICommandHandler<ProcessImportComman
       await this.readAll(run);
       await run.rejectedFile?.close();
       const rejectedFileKey = run.rejectedFile?.key ?? null;
-      await this.finish(item.id, (current) => current.succeed(new Date(), rejectedFileKey));
+      const previousRecordCount = item.replace ? await this.replace(item) : null;
+      await this.finish(item.id, (current) =>
+        current.succeed(new Date(), { rejectedFileKey, previousRecordCount }),
+      );
     } catch (error) {
       run?.rejectedFile?.abort();
+      if (item.replace) await this.discardReplacement(item);
       const failure = this.failureOf(error, options.lastAttempt ?? false);
       if (!failure) throw error;
       await this.finish(item.id, (current) => current.fail(new Date(), failure.message));
     }
   }
 
-  private failureOf(error: unknown, lastAttempt: boolean): ImportFailedError | undefined {
-    if (error instanceof ImportFailedError) {
-      this.logger.warn(`An import failed: ${error.message}`);
-      return error;
+  private async replace(item: Import): Promise<number> {
+    const current = await this.imports.findById(item.id);
+    if (!current || current.createdCount + current.updatedCount === 0) {
+      throw new ImportFailedError('No records could be imported, so the old records were kept');
     }
-    if (!lastAttempt) return undefined;
-    this.logger.error(`An import failed on its last try: ${String(error)}`);
-    return ImportFailedError.unexpected();
+    const { previousRecordCount } = await this.commandBus.execute(
+      new CompleteReplacementCommand(item.workspaceId, item.indexId, item.id),
+    );
+    return previousRecordCount;
+  }
+
+  private async discardReplacement(item: Import): Promise<void> {
+    await this.commandBus
+      .execute(new DiscardReplacementCommand(item.workspaceId, item.indexId, item.id))
+      .catch((error: unknown) => {
+        this.logger.warn(`Discarding a replacement failed: ${String(error)}`);
+      });
+  }
+
+  private failureOf(error: unknown, lastAttempt: boolean): ImportFailedError | undefined {
+    const failure = ImportFailedError.from(error, lastAttempt);
+    if (failure) this.logger.warn(`An import failed: ${failure.message} (${String(error)})`);
+    return failure;
   }
 
   private start(importId: string): Promise<Import | undefined> {
@@ -103,13 +134,19 @@ export class ProcessImportHandler implements ICommandHandler<ProcessImportComman
   private async open(item: Import, signal?: AbortSignal): Promise<Run> {
     const index = await this.queryBus.execute(new GetIndexQuery(item.workspaceId, item.indexId));
     if (!index || index.status !== 'ready') {
-      throw new ImportFailedError('The index was deleted or its fields are not confirmed');
+      throw ImportFailedError.indexChanged();
     }
     const upload = item.uploadId
       ? await this.uploads.findById(item.workspaceId, item.uploadId)
       : undefined;
     if (!upload || !(await this.storage.stat(upload.storageKey))) {
       throw new ImportFailedError('The uploaded file is no longer available');
+    }
+    await this.commandBus.execute(new PrepareStorageCommand(item.workspaceId, item.indexId));
+    if (item.replace) {
+      await this.commandBus.execute(
+        new PrepareReplacementCommand(item.workspaceId, item.indexId, item.id),
+      );
     }
     const source = await this.storage.read(upload.storageKey);
     return {
@@ -159,6 +196,7 @@ export class ProcessImportHandler implements ICommandHandler<ProcessImportComman
               run.item.indexId,
               run.item.id,
               valid.map((row) => row.record),
+              run.item.replace ? run.item.id : undefined,
             ),
           )
         : { createdCount: 0, updatedCount: 0, rejected: [], conversions: {} };

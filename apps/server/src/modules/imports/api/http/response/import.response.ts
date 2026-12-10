@@ -6,7 +6,9 @@ export const ImportResponseMapper = {
     return {
       id: item.id,
       indexId: item.indexId,
+      kind: item.kind,
       source: item.source,
+      replace: item.replace,
       status: item.status,
       fileName: item.fileName,
       sizeBytes: item.sizeBytes,
@@ -20,6 +22,7 @@ export const ImportResponseMapper = {
       rejections: item.rejections,
       failureReason: item.failureReason,
       hasRejectedFile: item.hasRejectedFile,
+      previousRecordCount: item.previousRecordCount,
       createdAt: item.createdAt.toISOString(),
       startedAt: item.startedAt?.toISOString() ?? null,
       finishedAt: item.finishedAt?.toISOString() ?? null,

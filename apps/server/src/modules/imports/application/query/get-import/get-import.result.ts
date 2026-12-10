@@ -1,4 +1,5 @@
 import type {
+  ImportKind,
   ImportSource,
   ImportStatus,
   RejectionGroup,
@@ -8,7 +9,9 @@ import type { ImportEntity } from '@/modules/imports/infrastructure/database/ent
 export type ImportResult = {
   id: string;
   indexId: string;
-  source: ImportSource;
+  kind: ImportKind;
+  source: ImportSource | null;
+  replace: boolean;
   status: ImportStatus;
   fileName: string | null;
   sizeBytes: number | null;
@@ -22,6 +25,7 @@ export type ImportResult = {
   rejections: RejectionGroup[];
   failureReason: string | null;
   hasRejectedFile: boolean;
+  previousRecordCount: number | null;
   createdAt: Date;
   startedAt: Date | null;
   finishedAt: Date | null;
@@ -38,7 +42,9 @@ export const ImportResultMapper = {
     return {
       id: row.id,
       indexId: row.indexId,
-      source: row.source as ImportSource,
+      kind: row.kind as ImportKind,
+      source: row.source as ImportSource | null,
+      replace: row.replace,
       status: row.status as ImportStatus,
       fileName: row.upload?.fileName ?? null,
       sizeBytes: row.upload?.sizeBytes ?? null,
@@ -52,6 +58,7 @@ export const ImportResultMapper = {
       rejections: row.rejections,
       failureReason: row.failureReason,
       hasRejectedFile: row.rejectedFileKey !== null,
+      previousRecordCount: row.previousRecordCount,
       createdAt: row.createdAt,
       startedAt: row.startedAt,
       finishedAt: row.finishedAt,

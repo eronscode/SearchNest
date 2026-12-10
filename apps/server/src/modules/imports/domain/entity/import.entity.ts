@@ -4,13 +4,17 @@ import type { Upload } from './upload.entity.js';
 
 export type ImportStatus = 'queued' | 'processing' | 'succeeded' | 'failed';
 export type ImportSource = 'file' | 'api';
+export type ImportKind = 'import' | 'delete_records' | 'start_over' | 'delete_index';
+export type IndexJobKind = Exclude<ImportKind, 'import'>;
 export type RejectionGroup = { field: string | null; reason: string; count: number };
 
 export type ImportProps = {
   id: string;
   workspaceId: string;
   indexId: string;
-  source: ImportSource;
+  kind: ImportKind;
+  source: ImportSource | null;
+  replace: boolean;
   status: ImportStatus;
   uploadId: string | null;
   apiKeyId: string | null;
@@ -24,6 +28,7 @@ export type ImportProps = {
   rejections: RejectionGroup[];
   failureReason: string | null;
   rejectedFileKey: string | null;
+  previousRecordCount: number | null;
   createdAt: Date;
   startedAt: Date | null;
   finishedAt: Date | null;
@@ -41,16 +46,53 @@ export type ImportBatch = {
 export class Import {
   private constructor(private readonly props: ImportProps) {}
 
-  static fromUpload(upload: Upload, memberId: string, now: Date): Import {
-    return new Import({
-      id: newId(),
+  static fromUpload(upload: Upload, memberId: string, now: Date, replace = false): Import {
+    return Import.queued({
       workspaceId: upload.workspaceId,
       indexId: upload.indexId,
+      kind: 'import',
       source: 'file',
-      status: 'queued',
+      replace,
       uploadId: upload.id,
-      apiKeyId: null,
       createdByMemberId: memberId,
+      createdAt: now,
+    });
+  }
+
+  static forIndex(
+    kind: IndexJobKind,
+    input: { workspaceId: string; indexId: string; memberId: string; now: Date },
+  ): Import {
+    return Import.queued({
+      workspaceId: input.workspaceId,
+      indexId: input.indexId,
+      kind,
+      source: null,
+      replace: false,
+      uploadId: null,
+      createdByMemberId: input.memberId,
+      createdAt: input.now,
+    });
+  }
+
+  private static queued(
+    input: Pick<
+      ImportProps,
+      | 'workspaceId'
+      | 'indexId'
+      | 'kind'
+      | 'source'
+      | 'replace'
+      | 'uploadId'
+      | 'createdByMemberId'
+      | 'createdAt'
+    >,
+  ): Import {
+    return new Import({
+      ...input,
+      id: newId(),
+      status: 'queued',
+      apiKeyId: null,
       receivedCount: 0,
       createdCount: 0,
       updatedCount: 0,
@@ -60,7 +102,7 @@ export class Import {
       rejections: [],
       failureReason: null,
       rejectedFileKey: null,
-      createdAt: now,
+      previousRecordCount: null,
       startedAt: null,
       finishedAt: null,
     });
@@ -86,8 +128,16 @@ export class Import {
     return this.props.indexId;
   }
 
-  get source(): ImportSource {
+  get kind(): ImportKind {
+    return this.props.kind;
+  }
+
+  get source(): ImportSource | null {
     return this.props.source;
+  }
+
+  get replace(): boolean {
+    return this.props.replace;
   }
 
   get status(): ImportStatus {
@@ -146,6 +196,10 @@ export class Import {
     return this.props.rejectedFileKey;
   }
 
+  get previousRecordCount(): number | null {
+    return this.props.previousRecordCount;
+  }
+
   get createdAt(): Date {
     return this.props.createdAt;
   }
@@ -171,6 +225,7 @@ export class Import {
       rejections: [],
       failureReason: null,
       rejectedFileKey: null,
+      previousRecordCount: null,
       startedAt: now,
       finishedAt: null,
     } satisfies Partial<ImportProps>);
@@ -197,9 +252,13 @@ export class Import {
     }
   }
 
-  succeed(now: Date, rejectedFileKey: string | null): void {
+  succeed(
+    now: Date,
+    outcome: { rejectedFileKey?: string | null; previousRecordCount?: number | null } = {},
+  ): void {
     this.props.status = 'succeeded';
-    this.props.rejectedFileKey = rejectedFileKey;
+    this.props.rejectedFileKey = outcome.rejectedFileKey ?? null;
+    this.props.previousRecordCount = outcome.previousRecordCount ?? null;
     this.props.finishedAt = now;
   }
 

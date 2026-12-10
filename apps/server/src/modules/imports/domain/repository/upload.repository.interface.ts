@@ -8,4 +8,5 @@ export interface UploadRepository {
   ): Promise<Upload | undefined>;
   insert(upload: Upload): Promise<void>;
   save(upload: Upload): Promise<void>;
+  deleteForIndex(indexId: string): Promise<void>;
 }
