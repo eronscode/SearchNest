@@ -35,7 +35,7 @@ const RadioItem = ({
   <Primitive.RadioItem className={cn(itemClass, 'pr-8', className)} {...props}>
     {children}
     <Primitive.ItemIndicator className="ml-auto">
-      <CheckIcon aria-hidden className="size-4 text-accent" />
+      <CheckIcon aria-hidden className="size-4 text-accent-text" />
     </Primitive.ItemIndicator>
   </Primitive.RadioItem>
 );
