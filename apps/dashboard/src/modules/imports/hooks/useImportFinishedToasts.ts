@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Routes } from '@/config/routes';
 import { formatNumber } from '@/utils/format';
 import { type Import, isActive } from '../types';
-import { importTitle } from '../utils';
+import { fieldChangeResult, importTitle } from '../utils';
 
 export const useImportFinishedToasts = (
   workspaceId: string,
@@ -22,6 +22,10 @@ export const useImportFinishedToasts = (
     if (!previous) return;
     for (const item of imports) {
       if (!previous.has(item.id) || item.status !== 'succeeded') continue;
+      if (item.kind === 'change_fields') {
+        toast.success(importTitle(item), { description: fieldChangeResult(item) });
+        continue;
+      }
       if (item.kind !== 'import') {
         toast.success(t('finished.done', { title: importTitle(item) }));
         continue;

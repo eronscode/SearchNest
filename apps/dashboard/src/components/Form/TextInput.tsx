@@ -7,6 +7,7 @@ export type TextInputProps = InputHTMLAttributes<HTMLInputElement> & {
   labelAside?: ReactNode;
   helperText?: ReactNode;
   error?: string;
+  isLabelHidden?: boolean;
   wrapperClassName?: string;
   ref?: Ref<HTMLInputElement>;
 };
@@ -17,6 +18,7 @@ export const TextInput = ({
   labelAside,
   helperText,
   error,
+  isLabelHidden,
   className,
   wrapperClassName,
   'aria-describedby': describedBy,
@@ -28,12 +30,18 @@ export const TextInput = ({
 
   return (
     <div className={cn('flex flex-col', wrapperClassName)}>
-      <div className="mb-1.5 flex items-baseline justify-between gap-2">
-        <label htmlFor={id} className="text-[13px] font-medium">
+      {isLabelHidden ? (
+        <label htmlFor={id} className="sr-only">
           {label}
         </label>
-        {labelAside && <span className="text-[13px]">{labelAside}</span>}
-      </div>
+      ) : (
+        <div className="mb-1.5 flex items-baseline justify-between gap-2">
+          <label htmlFor={id} className="text-[13px] font-medium">
+            {label}
+          </label>
+          {labelAside && <span className="text-[13px]">{labelAside}</span>}
+        </div>
+      )}
       <input
         id={id}
         aria-invalid={Boolean(error)}

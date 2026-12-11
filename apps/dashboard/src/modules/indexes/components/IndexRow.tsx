@@ -4,7 +4,7 @@ import { generatePath, Link } from 'react-router';
 import { Table } from '@/components/Table';
 import { Routes } from '@/config/routes';
 import type { Import } from '@/modules/imports/types';
-import { formatNumber } from '@/utils/format';
+import { formatDate, formatDateTime, formatNumber } from '@/utils/format';
 import type { SearchIndex } from '../types';
 import { IndexActivity } from './IndexActivity';
 import { IndexStatusBadge } from './IndexStatusBadge';
@@ -40,6 +40,11 @@ export const IndexRow = ({ workspaceId, index, latestImport }: IndexRowProps) =>
       </Table.Cell>
       <Table.Cell className="hidden md:table-cell">
         <IndexActivity latestImport={latestImport} />
+      </Table.Cell>
+      <Table.Cell className="hidden text-sm whitespace-nowrap text-fg-2 lg:table-cell">
+        <time dateTime={index.createdAt} title={formatDateTime(index.createdAt)}>
+          {formatDate(index.createdAt)}
+        </time>
       </Table.Cell>
       <Table.Cell className="whitespace-nowrap">
         <span className="hidden font-medium text-accent-text md:inline">

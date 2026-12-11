@@ -30,6 +30,23 @@ describe('useImportFinishedToasts', () => {
     expect(options?.action).toMatchObject({ label: 'View rejected records' });
   });
 
+  it('says the fields changed, with the records updated and the values cleared', () => {
+    finish(
+      buildImport({
+        kind: 'change_fields',
+        fileName: null,
+        status: 'succeeded',
+        updatedCount: 200,
+        clearedValues: [{ field: 'price', count: 3 }],
+        fieldChanges: [{ change: 'type', name: 'price', from: 'text', to: 'number' }],
+      }),
+    );
+
+    expect(vi.mocked(toast.success)).toHaveBeenCalledWith('Fields changed', {
+      description: '200 updated, price: 3 cleared',
+    });
+  });
+
   it('has no button when nothing was rejected', () => {
     finish(buildImport({ status: 'succeeded', createdCount: 197, rejectedCount: 0 }));
 

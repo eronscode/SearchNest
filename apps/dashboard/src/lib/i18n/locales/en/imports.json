@@ -20,7 +20,8 @@
     "missing-id": "This file has no {{field}} column, which is the primary key of this Index, so every row would be rejected.",
     "title_one": "1 new field",
     "title_other": "{{count}} new fields",
-    "values": "In this file: {{values, list}}"
+    "values": "In this file: {{values, list}}",
+    "deleted-before": "Deleted before"
   },
   "detection-errors": {
     "empty": "This file is empty.",
@@ -119,12 +120,13 @@
   },
   "table": {
     "title": "Imports",
-    "description": "Files imported into this Index and records deleted, newest first. They run one at a time, in order.",
+    "description": "Files imported into this Index, field changes and deleted records, newest first. They run one at a time, in order.",
     "import": "Import or change",
     "status": "Status",
     "records": "Records",
     "added": "+{{number}} new",
     "updated": "{{number}} updated",
+    "cleared": "{{field}}: {{number}} cleared",
     "removed": "−{{number}} deleted",
     "replaced": "Replaced {{before}} with {{after}}",
     "no-change": "No changes",
@@ -133,12 +135,14 @@
     "waiting": "Waiting",
     "empty": "Nothing imported yet",
     "load-error": "We couldn't load the imports.",
-    "loading": "Loading the imports"
+    "loading": "Loading the imports",
+    "fields-added": "Added {{names}}"
   },
   "kinds": {
     "delete_records": "All records deleted",
     "start_over": "Started over",
-    "delete_index": "Index deleted"
+    "delete_index": "Index deleted",
+    "change_fields": "Fields changed"
   },
   "status": {
     "queued": "Queued",
@@ -151,7 +155,8 @@
     "start-import": "Start import",
     "cancel": "Cancel",
     "back": "Back",
-    "download-rejected": "Download rejected rows"
+    "download-rejected": "Download rejected rows",
+    "wait-for-field-changes": "Wait for the field changes to finish"
   },
   "dialog": {
     "title": "Import data",
@@ -216,13 +221,17 @@
     "running": {
       "delete_records": "Deleting all records",
       "start_over": "Starting over",
-      "delete_index": "Deleting the Index"
+      "delete_index": "Deleting the Index",
+      "change_fields": "Updating fields, {{progress}}"
     },
     "queued": "{{title}} is waiting to start",
     "more-queued_one": "{{count}} more queued after it",
     "more-queued_other": "{{count}} more queued after it",
     "failed": "{{title}} failed",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "queued-change-fields": "Waiting to update fields",
+    "failed-change-fields": "Updating fields failed",
+    "adding-fields": "Adding fields"
   },
   "finished": {
     "imported": "{{file}} imported",

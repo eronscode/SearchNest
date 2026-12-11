@@ -54,6 +54,28 @@ export class SearchIndexes {
     if (old.length > 0) await this.client.indices.delete({ index: old.join(',') });
   }
 
+  async refresh(name: string): Promise<void> {
+    await this.client.indices.refresh({ index: name, ignore_unavailable: true });
+  }
+
+  async moveAlias(alias: string, storages: readonly string[]): Promise<string[]> {
+    const previous = await this.storagesBehind(alias);
+    await this.client.indices.updateAliases({
+      body: {
+        actions: [
+          ...previous.map((index) => ({ remove: { index, alias } })),
+          ...storages.map((index) => ({ add: { index, alias } })),
+        ],
+      },
+    });
+    return previous.filter((index) => !storages.includes(index));
+  }
+
+  async deleteStorages(storages: readonly string[]): Promise<void> {
+    if (storages.length === 0) return;
+    await this.client.indices.delete({ index: storages.join(','), ignore_unavailable: true });
+  }
+
   async discard(alias: string, storage: string): Promise<void> {
     if ((await this.storagesBehind(alias)).includes(storage)) return;
     await this.client.indices.delete({ index: storage, ignore_unavailable: true });

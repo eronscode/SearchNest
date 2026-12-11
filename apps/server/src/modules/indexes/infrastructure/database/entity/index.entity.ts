@@ -19,6 +19,9 @@ export class IndexEntity {
   @Column({ type: 'text', unique: true })
   searchIndexName!: string;
 
+  @Column({ type: 'integer', default: 1 })
+  fieldsVersion!: number;
+
   @Column({ type: 'uuid', nullable: true })
   createdByMemberId!: string | null;
 

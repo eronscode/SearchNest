@@ -63,10 +63,11 @@ const ImportDataContent = ({ workspaceId, index, onDone }: ImportDataContentProp
   const newFields = (detected?.fields ?? []).filter(
     (field) => !known.has(field.name.toLowerCase()),
   );
+  const deleted = new Set(index.deletedFieldNames.map((name) => name.toLowerCase()));
   const choices = Object.fromEntries(
     newFields.map((field) => [
       field.name,
-      overrides[field.name] ?? { add: true, type: field.type },
+      overrides[field.name] ?? { add: !deleted.has(field.name.toLowerCase()), type: field.type },
     ]),
   );
   const primaryKey = index.fields.find((field) => field.isPrimaryKey);
@@ -168,6 +169,7 @@ const ImportDataContent = ({ workspaceId, index, onDone }: ImportDataContentProp
             <NewFields
               indexName={index.name}
               fields={newFields}
+              deletedNames={deleted}
               choices={choices}
               isDisabled={importFile.isRunning}
               onChange={(name, choice) =>

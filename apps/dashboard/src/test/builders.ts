@@ -13,6 +13,8 @@ export const buildIndex = (overrides: Partial<SearchIndex> = {}): SearchIndex =>
     { name: 'id', type: 'text', isPrimaryKey: true },
     { name: 'price', type: 'number', isPrimaryKey: false },
   ],
+  fieldsVersion: 2,
+  deletedFieldNames: [],
   ...overrides,
 });
 
@@ -36,6 +38,8 @@ export const buildImport = (overrides: Partial<Import> = {}): Import => ({
   failureReason: null,
   hasRejectedFile: true,
   previousRecordCount: null,
+  fieldChanges: [],
+  clearedValues: [],
   createdAt: '2026-11-29T09:00:00.000Z',
   startedAt: '2026-11-29T09:00:01.000Z',
   finishedAt: '2026-11-29T09:00:49.000Z',

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { generatePath, Outlet } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -47,7 +47,10 @@ const render = (path: string = Routes.workspace.indexData) =>
     { path: generatePath(path, { workspaceId: 'ws_1', indexId: 'idx_1' }) },
   );
 
-const importStep = () => screen.getByText('Import data', { selector: 'b' }).closest('li');
+const importStep = () =>
+  within(screen.getByRole('region', { name: 'Finish setting up' }))
+    .getByText('Import data')
+    .closest('li');
 
 beforeEach(() => {
   imports.data = [];
@@ -102,7 +105,7 @@ describe('IndexData', () => {
     expect(screen.getByText('1 of 3 done')).toBeTruthy();
 
     expect(screen.getByText('Importing cars.csv, 45%')).toBeTruthy();
-    expect(screen.getByRole('progressbar')).toBeTruthy();
+    expect(screen.getAllByRole('progressbar')).toHaveLength(2);
     expect(screen.queryByRole('link', { name: /View import/ })).toBeNull();
   });
 

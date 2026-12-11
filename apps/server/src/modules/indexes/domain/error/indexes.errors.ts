@@ -44,3 +44,12 @@ export class InvalidFieldsError extends AppError {
     super('Some fields are invalid');
   }
 }
+
+export class FieldsChangedError extends AppError {
+  readonly kind = 'conflict';
+  readonly code = 'fields_changed';
+
+  constructor() {
+    super('Someone else changed the fields. Reload to see their changes');
+  }
+}

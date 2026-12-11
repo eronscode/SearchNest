@@ -4,7 +4,7 @@ import { generatePath, NavLink } from 'react-router';
 import { Routes } from '@/config/routes';
 import { ImportDataButton } from '@/modules/imports/components/ImportDataButton';
 import { ImportStatusCard } from '@/modules/imports/components/ImportStatusCard';
-import type { Import } from '@/modules/imports/types';
+import { type Import, isActive } from '@/modules/imports/types';
 import { cn } from '@/utils/cn';
 import type { SearchIndex } from '../types';
 
@@ -49,16 +49,31 @@ export type DataSectionProps = {
   workspaceId: string;
   index: SearchIndex;
   imports: readonly Import[];
+  isEditingFields?: boolean;
   children: ReactNode;
 };
 
-export const DataSection = ({ workspaceId, index, imports, children }: DataSectionProps) => {
+export const DataSection = ({
+  workspaceId,
+  index,
+  imports,
+  isEditingFields,
+  children,
+}: DataSectionProps) => {
+  const isChangingFields = imports.some((item) => item.kind === 'change_fields' && isActive(item));
+
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       <ImportStatusCard imports={imports} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <DataViewSwitch workspaceId={workspaceId} indexId={index.id} />
-        <ImportDataButton workspaceId={workspaceId} index={index} />
+        <ImportDataButton
+          workspaceId={workspaceId}
+          index={index}
+          blockedReason={
+            isEditingFields ? 'editing-fields' : isChangingFields ? 'field-changes' : undefined
+          }
+        />
       </div>
       {children}
     </div>

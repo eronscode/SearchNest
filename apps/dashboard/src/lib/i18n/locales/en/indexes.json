@@ -42,7 +42,8 @@
     "index": "Index",
     "last-import": "Last import",
     "no-imports": "No imports yet",
-    "loading": "Loading indexes"
+    "loading": "Loading indexes",
+    "created": "Created"
   },
   "next-steps": {
     "import-data": "Import data",
@@ -80,11 +81,12 @@
     },
     "search-page": {
       "title": "Set up the search page",
-      "description": "Choose what each result shows and which filters visitors get. Coming soon."
+      "description": "Choose what each result shows and which filters visitors get."
     },
     "install": {
       "title": "Install on your site"
-    }
+    },
+    "done": "Done"
   },
   "field-types": {
     "text": "Text",
@@ -99,7 +101,36 @@
     "title": "Fields",
     "id": "Primary key",
     "summary_one": "{{count}} field. {{id}} is the primary key.",
-    "summary_other": "{{count}} fields. {{id}} is the primary key."
+    "summary_other": "{{count}} fields. {{id}} is the primary key.",
+    "edit": "Edit fields",
+    "save": "Save changes",
+    "confirm": {
+      "title_one": "Save {{count}} field change?",
+      "title_other": "Save {{count}} field changes?",
+      "title-delete_one": "Delete {{count}} field?",
+      "title-delete_other": "Delete {{count}} fields?",
+      "description": "Records update in the background. Search keeps showing the current records until it finishes.",
+      "description-with-deletes": "Records update in the background. Values of deleted fields are removed, and you can't undo that.",
+      "description-delete_one": "Its values are removed from all {{records}} records. You can't undo this.",
+      "description-delete_other": "Their values are removed from all {{records}} records. You can't undo this.",
+      "description-delete-empty_one": "The field is removed. You can't undo this.",
+      "description-delete-empty_other": "The fields are removed. You can't undo this.",
+      "confirm-delete_one": "Delete {{count}} field",
+      "confirm-delete_other": "Delete {{count}} fields",
+      "pending": "Saving…"
+    },
+    "changes": {
+      "delete": "Delete",
+      "type": "Change type",
+      "to": "to",
+      "add": "Add"
+    },
+    "delete": "Delete {{field}}",
+    "add": "Add field",
+    "new-name": "New field name",
+    "name-taken": "Another field has this name",
+    "busy": "Wait for the import to finish",
+    "outdated": "Someone else changed the fields. Reload to see their changes."
   },
   "danger": {
     "delete-records": {

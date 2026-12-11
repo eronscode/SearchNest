@@ -2,8 +2,13 @@ import { Inject, Logger } from '@nestjs/common';
 import { CommandBus, CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import {
   ClearStorageCommand,
+  CompleteFieldChangeCommand,
   DeleteAllRecordsCommand,
+  DiscardReplacementCommand,
+  PrepareFieldChangeCommand,
   PurgeIndexCommand,
+  RebuildRecordsCommand,
+  type RebuildRecordsResult,
 } from '@/modules/indexes/index.js';
 import { Transactions } from '@/platform/database/transactions.js';
 import { FILE_STORAGE, type FileStorage } from '@/platform/storage/file-storage.js';
@@ -33,18 +38,21 @@ export class RunIndexJobHandler implements ICommandHandler<RunIndexJobCommand> {
     const job = await this.imports.findById(jobId);
     if (!job) return;
     try {
-      const previousRecordCount = await this.run(job);
-      await this.finish(job.id, (current) => current.succeed(new Date(), { previousRecordCount }));
+      const previousRecordCount = await this.run(job, options.signal);
+      await this.update(job.id, (current) => current.succeed(new Date(), { previousRecordCount }));
     } catch (error) {
+      if (job.kind === 'change_fields') await this.discardStorage(job);
       const failure = ImportFailedError.from(error, options.lastAttempt ?? false);
       if (!failure) throw error;
       this.logger.warn(`An index job failed: ${failure.message} (${String(error)})`);
-      await this.finish(job.id, (current) => current.fail(new Date(), failure.message));
+      await this.update(job.id, (current) => current.fail(new Date(), failure.message));
     }
   }
 
-  private async run(job: Import): Promise<number | null> {
+  private async run(job: Import, signal?: AbortSignal): Promise<number | null> {
     switch (job.kind) {
+      case 'change_fields':
+        return this.changeFields(job, signal);
       case 'delete_records': {
         const { previousRecordCount } = await this.commandBus.execute(
           new DeleteAllRecordsCommand(job.workspaceId, job.indexId, job.id),
@@ -62,6 +70,45 @@ export class RunIndexJobHandler implements ICommandHandler<RunIndexJobCommand> {
     }
   }
 
+  private async changeFields(job: Import, signal?: AbortSignal): Promise<number | null> {
+    const { rebuild } = await this.commandBus.execute(
+      new PrepareFieldChangeCommand(job.workspaceId, job.indexId, job.id, job.fieldChanges),
+    );
+    let total: number | null = null;
+    let after: unknown[] | null = null;
+    while (rebuild) {
+      signal?.throwIfAborted();
+      const batch: RebuildRecordsResult = await this.commandBus.execute(
+        new RebuildRecordsCommand(job.workspaceId, job.indexId, job.id, job.fieldChanges, after),
+      );
+      if (batch.failed > 0) {
+        throw new ImportFailedError('Some records could not be rewritten, so nothing was changed');
+      }
+      total = batch.total;
+      await this.update(job.id, (current) => current.recordRebuild(batch));
+      if (!batch.next) break;
+      after = batch.next;
+    }
+    await this.commandBus.execute(
+      new CompleteFieldChangeCommand(
+        job.workspaceId,
+        job.indexId,
+        job.id,
+        job.fieldChanges,
+        rebuild,
+      ),
+    );
+    return total;
+  }
+
+  private async discardStorage(job: Import): Promise<void> {
+    await this.commandBus
+      .execute(new DiscardReplacementCommand(job.workspaceId, job.indexId, job.id))
+      .catch((error: unknown) => {
+        this.logger.warn(`Discarding a field change failed: ${String(error)}`);
+      });
+  }
+
   private async deleteIndex(job: Import): Promise<void> {
     await this.storage.deletePrefix(Upload.folder(job.workspaceId, job.indexId));
     await this.storage.deletePrefix(this.rejectedFiles.folderFor(job.workspaceId, job.indexId));
@@ -73,7 +120,7 @@ export class RunIndexJobHandler implements ICommandHandler<RunIndexJobCommand> {
     await this.transactions.run(() => this.imports.deleteForIndex(job.indexId));
   }
 
-  private finish(jobId: string, change: (job: Import) => void): Promise<void> {
+  private update(jobId: string, change: (job: Import) => void): Promise<void> {
     return this.transactions.run(async () => {
       const current = await this.imports.findById(jobId, { lock: true });
       if (!current) return;

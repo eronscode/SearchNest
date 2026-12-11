@@ -7,6 +7,7 @@ export type FieldProps = {
   type: FieldType;
   isPrimaryKey: boolean;
   position: number;
+  deletedAt: Date | null;
 };
 
 export type FieldDefinition = Pick<FieldProps, 'name' | 'type' | 'isPrimaryKey'>;
@@ -15,7 +16,7 @@ export class Field {
   private constructor(private readonly props: FieldProps) {}
 
   static define(definition: FieldDefinition, position: number): Field {
-    return new Field({ id: newId(), ...definition, position });
+    return new Field({ id: newId(), ...definition, position, deletedAt: null });
   }
 
   static restore(props: FieldProps): Field {
@@ -40,5 +41,25 @@ export class Field {
 
   get position(): number {
     return this.props.position;
+  }
+
+  get deletedAt(): Date | null {
+    return this.props.deletedAt;
+  }
+
+  get isDeleted(): boolean {
+    return this.props.deletedAt !== null;
+  }
+
+  snapshot(): FieldProps {
+    return { ...this.props };
+  }
+
+  changeType(type: FieldType): void {
+    this.props.type = type;
+  }
+
+  delete(at: Date): void {
+    this.props.deletedAt ??= at;
   }
 }

@@ -19,7 +19,7 @@ export class ListIndexesHandler implements IQueryHandler<ListIndexesQuery> {
   async execute({ workspaceId }: ListIndexesQuery): Promise<IndexResult[]> {
     const rows = await this.dataSource.manager.find(IndexEntity, {
       where: { workspaceId, deletedAt: IsNull() },
-      order: { createdAt: 'ASC' },
+      order: { createdAt: 'DESC', id: 'DESC' },
     });
     if (rows.length === 0) return [];
     const fields = await this.dataSource.manager.findBy(FieldEntity, {

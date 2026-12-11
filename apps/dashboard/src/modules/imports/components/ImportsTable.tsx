@@ -1,4 +1,10 @@
-import { ArrowCounterClockwiseIcon, FileCsvIcon, FileIcon, TrashIcon } from '@phosphor-icons/react';
+import {
+  ArrowCounterClockwiseIcon,
+  FileCsvIcon,
+  FileIcon,
+  PencilSimpleIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { generatePath, Link } from 'react-router';
@@ -8,7 +14,7 @@ import { cn } from '@/utils/cn';
 import { formatNumber, formatRelativeTime } from '@/utils/format';
 import type { Import } from '../types';
 import { formatOf } from '../detection/types';
-import { acceptedCount, importTitle, isDestructive } from '../utils';
+import { acceptedCount, fieldChangeResult, importTitle, isDestructive } from '../utils';
 import { ImportStatusBadge } from './ImportStatusBadge';
 
 type ImportRowProps = { workspaceId: string; item: Import };
@@ -27,6 +33,9 @@ const RecordsCell = ({ item }: { item: Import }) => {
     ) : null;
   }
   if (item.status === 'processing') return null;
+  if (item.kind === 'change_fields') {
+    return <span className="tabular-nums">{fieldChangeResult(item)}</span>;
+  }
   if (item.replace && item.previousRecordCount !== null) {
     return (
       <span className="tabular-nums">
@@ -53,11 +62,13 @@ const ImportRow = ({ workspaceId, item }: ImportRowProps) => {
   const Icon =
     item.kind === 'start_over'
       ? ArrowCounterClockwiseIcon
-      : item.kind !== 'import'
-        ? TrashIcon
-        : formatOf(item.fileName ?? '') === 'csv'
-          ? FileCsvIcon
-          : FileIcon;
+      : item.kind === 'change_fields'
+        ? PencilSimpleIcon
+        : item.kind !== 'import'
+          ? TrashIcon
+          : formatOf(item.fileName ?? '') === 'csv'
+            ? FileCsvIcon
+            : FileIcon;
   const to = generatePath(Routes.workspace.importDetail, {
     workspaceId,
     indexId: item.indexId,

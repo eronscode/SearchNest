@@ -13,6 +13,10 @@ import { ClearStorageHandler } from './application/command/clear-storage/clear-s
 import { StartOverHandler } from './application/command/start-over/start-over.handler.js';
 import { HideIndexHandler } from './application/command/hide-index/hide-index.handler.js';
 import { PurgeIndexHandler } from './application/command/purge-index/purge-index.handler.js';
+import { PlanFieldChangeHandler } from './application/command/plan-field-change/plan-field-change.handler.js';
+import { PrepareFieldChangeHandler } from './application/command/prepare-field-change/prepare-field-change.handler.js';
+import { RebuildRecordsHandler } from './application/command/rebuild-records/rebuild-records.handler.js';
+import { CompleteFieldChangeHandler } from './application/command/complete-field-change/complete-field-change.handler.js';
 import { GetIndexHandler } from './application/query/get-index/get-index.handler.js';
 import { ListRecordsHandler } from './application/query/list-records/list-records.handler.js';
 import { ListIndexesHandler } from './application/query/list-indexes/list-indexes.handler.js';
@@ -37,6 +41,10 @@ import { INDEX_REPOSITORY } from './indexes.tokens.js';
     ClearStorageHandler,
     HideIndexHandler,
     PurgeIndexHandler,
+    PlanFieldChangeHandler,
+    PrepareFieldChangeHandler,
+    RebuildRecordsHandler,
+    CompleteFieldChangeHandler,
     GetIndexHandler,
     ListRecordsHandler,
     ListIndexesHandler,

@@ -34,7 +34,22 @@ export type IndexResponse = {
   recordsUpdatedAt: string | null;
   createdAt: string;
   fields: FieldResponse[];
+  fieldsVersion: number;
+  deletedFieldNames: string[];
 };
+
+export const ChangeFieldsRequest = z.object({
+  fieldsVersion: z.number().int().min(1),
+  fields: FieldDefinitions,
+});
+export type ChangeFieldsRequest = z.infer<typeof ChangeFieldsRequest>;
+
+type FieldTypeName = (typeof FIELD_TYPES)[number];
+
+export type FieldChange =
+  | { change: 'type'; name: string; from: FieldTypeName; to: FieldTypeName }
+  | { change: 'delete'; name: string; type: FieldTypeName }
+  | { change: 'add'; name: string; type: FieldTypeName };
 
 export type IndexListResponse = { indexes: IndexResponse[] };
 

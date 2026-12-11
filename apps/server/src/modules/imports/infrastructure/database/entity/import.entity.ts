@@ -1,4 +1,5 @@
 import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
+import type { FieldChange } from '@/modules/imports/domain/value-object/field-change.value-object.js';
 import type { RejectionGroup } from '@/modules/imports/domain/entity/import.entity.js';
 import type { UploadEntity } from './upload.entity.js';
 
@@ -70,6 +71,12 @@ export class ImportEntity {
 
   @Column({ type: 'integer', nullable: true })
   previousRecordCount!: number | null;
+
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  fieldChanges!: FieldChange[];
+
+  @Column({ type: 'jsonb', default: () => "'{}'" })
+  clearedValues!: Record<string, number>;
 
   @Column({ type: 'timestamptz' })
   createdAt!: Date;

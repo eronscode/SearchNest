@@ -84,4 +84,55 @@ describe('FieldPolicy', () => {
       ]);
     });
   });
+
+  describe('changing fields', () => {
+    const existing = [
+      { name: 'id', type: 'text' as const, isPrimaryKey: true },
+      { name: 'price', type: 'text' as const, isPrimaryKey: false },
+    ];
+
+    it('accepts the same primary key in any case', () => {
+      expect(
+        FieldPolicy.changeProblems(existing, [
+          { name: 'ID', type: 'text', isPrimaryKey: true },
+          { name: 'price', type: 'number', isPrimaryKey: false },
+        ]),
+      ).toEqual([]);
+    });
+
+    it('refuses another primary key, or the same one with another type', () => {
+      const moved = [
+        { name: 'id', type: 'text' as const, isPrimaryKey: false },
+        { name: 'price', type: 'text' as const, isPrimaryKey: true },
+      ];
+      expect(FieldPolicy.changeProblems(existing, moved)).toContainEqual({
+        pointer: '#/fields/1/isPrimaryKey',
+        detail: 'The primary key cannot change',
+      });
+      expect(
+        FieldPolicy.changeProblems(existing, [{ name: 'id', type: 'number', isPrimaryKey: true }]),
+      ).toContainEqual({
+        pointer: '#/fields/0/isPrimaryKey',
+        detail: 'The primary key cannot change',
+      });
+    });
+
+    it('refuses a missing or second primary key, bad names and duplicates', () => {
+      const pointers = (fields: Parameters<typeof FieldPolicy.changeProblems>[1]) =>
+        FieldPolicy.changeProblems(existing, fields).map((problem) => problem.pointer);
+
+      expect(pointers([{ name: 'price', type: 'text', isPrimaryKey: false }])).toContain(
+        '#/fields',
+      );
+      expect(pointers([...existing, { name: 'sku', type: 'text', isPrimaryKey: true }])).toContain(
+        '#/fields',
+      );
+      expect(pointers([...existing, { name: '_x', type: 'text', isPrimaryKey: false }])).toContain(
+        '#/fields/2/name',
+      );
+      expect(
+        pointers([...existing, { name: 'Price', type: 'text', isPrimaryKey: false }]),
+      ).toContain('#/fields/2/name');
+    });
+  });
 });

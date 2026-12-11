@@ -29,6 +29,21 @@ describe('ImportsTable', () => {
                 updatedCount: 195,
                 previousRecordCount: 197,
               }),
+              buildImport({
+                id: 'imp_6',
+                kind: 'change_fields',
+                fileName: null,
+                updatedCount: 200,
+                clearedValues: [{ field: 'price', count: 3 }],
+                fieldChanges: [{ change: 'type', name: 'price', from: 'text', to: 'number' }],
+              }),
+              buildImport({
+                id: 'imp_7',
+                kind: 'change_fields',
+                fileName: null,
+                updatedCount: 0,
+                fieldChanges: [{ change: 'add', name: 'fuel', type: 'category' }],
+              }),
             ]}
           />
         ),
@@ -37,6 +52,9 @@ describe('ImportsTable', () => {
 
     expect(screen.getByText('+6 new, 2 updated')).toBeTruthy();
     expect(screen.getByText('Replaced 197 with 200')).toBeTruthy();
+    expect(screen.getAllByText('Fields changed')).toHaveLength(2);
+    expect(screen.getByText('200 updated, price: 3 cleared')).toBeTruthy();
+    expect(screen.getByText('Added fuel')).toBeTruthy();
     expect(screen.getAllByRole('link', { name: '2' })[0]!.getAttribute('href')).toBe(
       '/workspaces/ws_1/indexes/idx_1/imports/imp_1',
     );
